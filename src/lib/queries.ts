@@ -1,6 +1,7 @@
-import { sql } from "./db";
+import { sql, withTransaction } from "./db";
 import { generateDemo } from "./demo";
 import { addDaysISO, asIso, todayISO } from "./format";
+import { canUsePersonalKey } from "./garmin/bind";
 import type {
   Activity,
   BodyComp,
@@ -51,7 +52,7 @@ export async function getAccount(owner: string): Promise<GarminAccount | null> {
     last_sync_at: r.last_sync_at ? asIso(r.last_sync_at) : null,
     last_error: r.last_error,
     token_expires_at: r.token_expires_at ? asIso(r.token_expires_at) : null,
-    has_personal_key: Boolean(process.env.GARMIN_PERSONAL_API_KEY?.trim()),
+    has_personal_key: await canUsePersonalKey(owner),
   };
 }
 
@@ -197,17 +198,21 @@ export async function counts(owner: string) {
 
 export async function seedDemo(owner: string) {
   const demo = generateDemo(owner);
-  await sql("delete from activities where owner = $1 and source = $2", [owner, "demo"]);
-  await sql("delete from dailies where owner = $1 and source = $2", [owner, "demo"]);
-  await sql("delete from sleeps where owner = $1 and source = $2", [owner, "demo"]);
-  await sql("delete from hrv_days where owner = $1 and source = $2", [owner, "demo"]);
-  await sql("delete from heart_rate_days where owner = $1 and source = $2", [owner, "demo"]);
-  await sql("delete from body_battery_days where owner = $1 and source = $2", [owner, "demo"]);
-  await sql("delete from body_comp where owner = $1 and source = $2", [owner, "demo"]);
-  await sql("delete from races where owner = $1 and id like $2", [owner, "race-%"]);
+  const raceIds = demo.races.map((r) => r.id);
+  await withTransaction(async (q) => {
+  await q("delete from activities where owner = $1 and source = $2", [owner, "demo"]);
+  await q("delete from dailies where owner = $1 and source = $2", [owner, "demo"]);
+  await q("delete from sleeps where owner = $1 and source = $2", [owner, "demo"]);
+  await q("delete from hrv_days where owner = $1 and source = $2", [owner, "demo"]);
+  await q("delete from heart_rate_days where owner = $1 and source = $2", [owner, "demo"]);
+  await q("delete from body_battery_days where owner = $1 and source = $2", [owner, "demo"]);
+  await q("delete from body_comp where owner = $1 and source = $2", [owner, "demo"]);
+  if (raceIds.length) {
+    await q("delete from races where owner = $1 and id = any($2::text[])", [owner, raceIds]);
+  }
 
   for (const a of demo.activities) {
-    await sql(
+    await q(
       `insert into activities (
         id, owner, source, garmin_id, sport, title, start_time, duration_sec, distance_m, calories,
         avg_hr, max_hr, elevation_gain_m, te_aerobic, te_anaerobic, training_load, cadence, power,
@@ -222,7 +227,7 @@ export async function seedDemo(owner: string) {
     );
   }
   for (const d of demo.dailies) {
-    await sql(
+    await q(
       `insert into dailies (
         id, owner, day, source, steps, floors, distance_m, calories_active, calories_bmr,
         intensity_moderate, intensity_vigorous, rest_hr, avg_hr, max_hr, avg_stress, max_stress,
@@ -243,7 +248,7 @@ export async function seedDemo(owner: string) {
     );
   }
   for (const s of demo.sleeps) {
-    await sql(
+    await q(
       `insert into sleeps (
         id, owner, day, source, start_time, duration_sec, score, deep_sec, light_sec, rem_sec, awake_sec,
         avg_spo2, avg_respiration, avg_hr, restlessness, stages
@@ -256,7 +261,7 @@ export async function seedDemo(owner: string) {
     );
   }
   for (const h of demo.hrv) {
-    await sql(
+    await q(
       `insert into hrv_days (id, owner, day, source, last_night_avg, weekly_avg, status, balance, samples)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
        on conflict (owner, day) do update set last_night_avg = excluded.last_night_avg, status = excluded.status`,
@@ -264,7 +269,7 @@ export async function seedDemo(owner: string) {
     );
   }
   for (const h of demo.hr) {
-    await sql(
+    await q(
       `insert into heart_rate_days (id, owner, day, source, resting, max, samples)
        values ($1,$2,$3,$4,$5,$6,$7)
        on conflict (owner, day) do update set resting = excluded.resting, samples = excluded.samples`,
@@ -272,7 +277,7 @@ export async function seedDemo(owner: string) {
     );
   }
   for (const b of demo.bb) {
-    await sql(
+    await q(
       `insert into body_battery_days (id, owner, day, source, charged, drained, high, low, samples)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
        on conflict (owner, day) do update set high = excluded.high, low = excluded.low, samples = excluded.samples`,
@@ -280,7 +285,7 @@ export async function seedDemo(owner: string) {
     );
   }
   for (const b of demo.body) {
-    await sql(
+    await q(
       `insert into body_comp (id, owner, measured_at, source, weight_kg, bmi, body_fat, muscle_mass_kg, bone_mass_kg, body_water)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
        on conflict (owner, measured_at) do nothing`,
@@ -288,13 +293,14 @@ export async function seedDemo(owner: string) {
     );
   }
   for (const r of demo.races) {
-    await sql(
+    await q(
       `insert into races (id, owner, name, race_date, sport, distance_m, goal_sec, result_sec, status, notes)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
        on conflict (id) do nothing`,
       [r.id, owner, r.name, r.race_date, r.sport, r.distance_m, r.goal_sec, r.result_sec, r.status, r.notes],
     );
   }
+  });
   return counts(owner);
 }
 
