@@ -1,10 +1,10 @@
 import { encryptSecret } from "../crypto";
 import { sql } from "../db";
-import { claimPersonalKey } from "./bind";
+import { claimPersonalKey, mayOperatePersonalGarmin, personalKeyHolder, type GarminViewer } from "./bind";
 import { garminPersonalKey } from "./config";
 import { obtainToken, pullPersonal } from "./personal";
 
-export async function syncOwner(owner: string, opts?: { days?: number }) {
+export async function syncOwner(owner: string, identity: GarminViewer, opts?: { days?: number }) {
   const days = opts?.days ?? 28;
   const key = garminPersonalKey();
   if (!key) {
@@ -12,8 +12,15 @@ export async function syncOwner(owner: string, opts?: { days?: number }) {
       "A GARMIN_PERSONAL_API_KEY nincs beállítva. Add meg az Apps > App Secrets oldalon, majd szinkronizálj újra.",
     );
   }
+  if (!mayOperatePersonalGarmin(identity)) {
+    throw new Error("Ez a Garmin-fiók egy másik felhasználóhoz tartozik.");
+  }
 
-  await claimPersonalKey(owner);
+  await claimPersonalKey(owner, identity);
+  const holder = await personalKeyHolder();
+  if (holder !== owner) {
+    throw new Error("Ez a Garmin-fiók egy másik felhasználóhoz tartozik.");
+  }
 
   await sql(
     `insert into garmin_accounts (owner, mode, connected_at, last_error)

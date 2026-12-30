@@ -1,12 +1,12 @@
-import { noStore, ownerKey, requireViewer } from "./auth";
+import { noStore, ownerKey, requireViewer, type Viewer } from "./auth";
 
-type Ok = { error: null; owner: string };
-type Err = { error: Response; owner?: undefined };
+type Ok = { error: null; owner: string; identity: Viewer };
+type Err = { error: Response; owner?: undefined; identity?: undefined };
 
 export async function withUser(request: Request): Promise<Ok | Err> {
   const identity = await requireViewer(request);
   if (identity instanceof Response) return { error: identity };
-  return { owner: ownerKey(identity), error: null };
+  return { owner: ownerKey(identity), identity, error: null };
 }
 
 export function json(data: unknown, status = 200) {

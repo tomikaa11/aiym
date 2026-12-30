@@ -32,9 +32,9 @@ export async function loadCore() {
   const session = await loadSession();
   if (!session.signedIn) return { session, empty: true as const };
   const [account, tally, status] = await Promise.all([
-    getAccount(session.owner),
+    getAccount(session.owner, session.identity),
     counts(session.owner),
-    garminStatus(session.owner),
+    garminStatus(session.owner, session.identity),
   ]);
   return { session, account, tally, status, empty: false as const };
 }

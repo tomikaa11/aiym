@@ -1,7 +1,7 @@
 import { sql, withTransaction } from "./db";
 import { generateDemo } from "./demo";
 import { addDaysISO, asIso, todayISO } from "./format";
-import { canUsePersonalKey } from "./garmin/bind";
+import { canUsePersonalKey, type GarminViewer } from "./garmin/bind";
 import type {
   Activity,
   BodyComp,
@@ -27,7 +27,7 @@ function dayStr(v: unknown): string {
   return s.slice(0, 10);
 }
 
-export async function getAccount(owner: string): Promise<GarminAccount | null> {
+export async function getAccount(owner: string, identity?: GarminViewer): Promise<GarminAccount | null> {
   const rows = await sql<{
     owner: string;
     mode: string;
@@ -52,7 +52,7 @@ export async function getAccount(owner: string): Promise<GarminAccount | null> {
     last_sync_at: r.last_sync_at ? asIso(r.last_sync_at) : null,
     last_error: r.last_error,
     token_expires_at: r.token_expires_at ? asIso(r.token_expires_at) : null,
-    has_personal_key: await canUsePersonalKey(owner),
+    has_personal_key: await canUsePersonalKey(owner, identity),
   };
 }
 

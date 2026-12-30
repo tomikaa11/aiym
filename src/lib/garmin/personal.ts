@@ -17,10 +17,11 @@ function decodeExp(jwt: string): number {
   return json.exp ?? Math.floor(Date.now() / 1000) + 23 * 3600;
 }
 
-export async function resolvePersonalKey(owner?: string): Promise<string | null> {
+export async function resolvePersonalKey(owner?: string, identity?: Parameters<typeof canUsePersonalKey>[1]): Promise<string | null> {
   const env = garminPersonalKey();
   if (!env) return null;
-  if (owner && !(await canUsePersonalKey(owner))) return null;
+  if (!owner) return null;
+  if (!(await canUsePersonalKey(owner, identity))) return null;
   return env;
 }
 

@@ -7,6 +7,7 @@ export type Viewer = {
   email: string;
   name: string;
   kind: string;
+  appVisibility?: string;
   stage?: string;
   simulated?: boolean;
 };
