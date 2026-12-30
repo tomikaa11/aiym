@@ -7,6 +7,11 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const ctx = await withUser(request);
   if (ctx.error) return ctx.error;
+  const body = (await request.json().catch(() => ({}))) as { goal?: unknown };
+  const goal = typeof body.goal === "string" ? body.goal.trim() : "";
+  if (goal.length < 2) {
+    return fail("Írd be a célt — például triathlon, labdarúgás vagy futás.");
+  }
   const [dailies, sleeps, hrv, activities, load] = await Promise.all([
     listDailies(ctx.owner, 42),
     listSleeps(ctx.owner, 21),
@@ -17,6 +22,6 @@ export async function POST(request: Request) {
   if (!dailies.length && !activities.length) {
     return fail("Nincs elég adat a tervhez. Szinkronizálj vagy tölts mintát.");
   }
-  const plan = await writePlan(ctx.owner, snapshotFrom(dailies, sleeps, hrv, activities, load));
-  return json({ id: plan.id });
+  const plan = await writePlan(ctx.owner, snapshotFrom(dailies, sleeps, hrv, activities, load), goal);
+  return json({ id: plan.id, title: plan.title });
 }

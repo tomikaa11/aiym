@@ -147,6 +147,13 @@ export async function latestPlan(owner: string): Promise<Plan | null> {
       p.weeks = [];
     }
   }
+  if (typeof p.based_on === "string") {
+    try {
+      p.based_on = JSON.parse(p.based_on) as Plan["based_on"];
+    } catch {
+      p.based_on = null;
+    }
+  }
   return p;
 }
 
