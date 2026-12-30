@@ -1,5 +1,5 @@
 import { currentViewer, displayName, ownerKey } from "./auth";
-import { garminStatus } from "./garmin/config";
+import { garminStatus } from "./garmin/bind";
 import {
   counts,
   getAccount,
@@ -34,7 +34,7 @@ export async function loadCore() {
   const [account, tally, status] = await Promise.all([
     getAccount(session.owner),
     counts(session.owner),
-    Promise.resolve(garminStatus()),
+    garminStatus(session.owner),
   ]);
   return { session, account, tally, status, empty: false as const };
 }

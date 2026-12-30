@@ -1,6 +1,7 @@
-import { garminPersonalKey } from "./config";
 import { sql } from "../db";
 import { addDaysISO, mapSport, todayISO } from "../format";
+import { canUsePersonalKey } from "./bind";
+import { garminPersonalKey } from "./config";
 
 const BASE = "https://personal.connectapi.garmin.com";
 const TOKEN_URL = `${BASE}/personalapitoken-service/personal-api/personal-api-key/token`;
@@ -16,9 +17,11 @@ function decodeExp(jwt: string): number {
   return json.exp ?? Math.floor(Date.now() / 1000) + 23 * 3600;
 }
 
-export async function resolvePersonalKey(_owner?: string): Promise<string | null> {
+export async function resolvePersonalKey(owner?: string): Promise<string | null> {
   const env = garminPersonalKey();
-  return env || null;
+  if (!env) return null;
+  if (owner && !(await canUsePersonalKey(owner))) return null;
+  return env;
 }
 
 export async function obtainToken(apiKey: string): Promise<Token> {
