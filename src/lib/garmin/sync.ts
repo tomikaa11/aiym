@@ -18,18 +18,21 @@ export async function syncOwner(owner: string, opts?: { days?: number }) {
     [owner],
   );
 
-  const token = await obtainToken(key);
-  const result = await pullPersonal(owner, token.access, days);
-  await sql(
-    `update garmin_accounts
-     set access_token = $2, token_expires_at = $3, last_sync_at = now(), last_error = $4, mode = 'personal'
-     where owner = $1`,
-    [
-      owner,
-      token.access,
-      new Date(token.exp * 1000).toISOString(),
-      result.notes.filter((n) => /hiba|401|403/.test(n)).slice(0, 6).join(" · ") || null,
-    ],
-  );
-  return { used: "personal" as const, notes: result.notes };
+  try {
+    const token = await obtainToken(key);
+    const result = await pullPersonal(owner, token.access, days);
+    const warning =
+      result.notes.filter((n) => /hiba|401|403|404/.test(n)).slice(0, 6).join(" · ") || null;
+    await sql(
+      `update garmin_accounts
+       set access_token = $2, token_expires_at = $3, last_sync_at = now(), last_error = $4, mode = 'personal'
+       where owner = $1`,
+      [owner, token.access, new Date(token.exp * 1000).toISOString(), warning],
+    );
+    return { used: "personal" as const, notes: result.notes, last_sync_at: new Date().toISOString() };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message.slice(0, 280) : "Szinkron hiba";
+    await sql(`update garmin_accounts set last_error = $2 where owner = $1`, [owner, msg]);
+    throw e;
+  }
 }

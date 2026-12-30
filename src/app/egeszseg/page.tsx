@@ -20,7 +20,17 @@ export default async function Page() {
         <Metric label="SpO₂ átlag" value={last.spo2_avg != null ? `${last.spo2_avg}%` : "—"} />
         <Metric label="Légzés" value={last.respiration_avg != null ? `${huNumber(last.respiration_avg, 1)} / perc` : "—"} />
         <Metric label="Hidratáció" value={last.hydration_ml != null ? `${huNumber(last.hydration_ml)} ml` : "—"} />
-        <Metric label="VO₂max" value={last.vo2max != null ? huNumber(last.vo2max, 1) : "—"} hint={last.fitness_age ? `fitness kor ${last.fitness_age}` : undefined} />
+        <Metric label="VO₂max" value={last.vo2max != null ? `${huNumber(last.vo2max, 1)} ml/kg/perc` : "—"} hint={last.fitness_age ? `fitness kor ${last.fitness_age} év` : undefined} />
+        <Metric label="Nyugalmi pulzus" value={last.rest_hr != null ? `${last.rest_hr} bpm` : "—"} />
+        <Metric label="Átlagos stressz" value={last.avg_stress != null ? String(last.avg_stress) : "—"} />
+        <Metric
+          label="Vérnyomás"
+          value={
+            last.metrics && (last.metrics.bp_sys != null || last.metrics.bp_dia != null)
+              ? `${String(last.metrics.bp_sys ?? "—")} / ${String(last.metrics.bp_dia ?? "—")} Hgmm`
+              : "—"
+          }
+        />
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>

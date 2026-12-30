@@ -38,13 +38,41 @@ export function Metric({
           ? "text-load"
           : tone === "ready"
             ? "text-ready"
-            : "text-aqua-300";
+            : "text-mist-100";
   return (
     <Card>
       <div className="text-xs text-mist-500">{label}</div>
       <div className={`mt-2 font-mono text-3xl font-semibold tracking-tight ${color}`}>{value}</div>
       {hint && <div className="mt-2 text-xs text-mist-500">{hint}</div>}
     </Card>
+  );
+}
+
+export function MetricGrid({
+  groups,
+}: {
+  groups: { group: string; items: { label: string; value: string; unit?: string }[] }[];
+}) {
+  if (!groups.length) return null;
+  return (
+    <div className="space-y-6">
+      {groups.map((g) => (
+        <Card key={g.group}>
+          <h2 className="mb-4 text-sm font-medium text-mist-500">{g.group}</h2>
+          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+            {g.items.map((it) => (
+              <div key={it.label} className="border-b border-ink-600/80 pb-2">
+                <dt className="text-xs text-mist-500">{it.label}</dt>
+                <dd className="mt-1 font-mono text-lg text-mist-100">
+                  {it.value}
+                  {it.unit ? <span className="ml-1 text-xs text-mist-500">{it.unit}</span> : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      ))}
+    </div>
   );
 }
 
@@ -115,7 +143,7 @@ export function Empty({ href = "/csatlakozas" }: { href?: string }) {
       </p>
       <Link
         href={href}
-        className="mt-6 inline-flex rounded-full bg-aqua-400 px-5 py-2 text-sm font-semibold text-ink-950"
+        className="mt-6 inline-flex rounded-full bg-mist-100 px-5 py-2 text-sm font-semibold text-ink-800"
       >
         Garmin csatlakozás
       </Link>

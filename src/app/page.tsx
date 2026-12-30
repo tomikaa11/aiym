@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { AutoSync } from "@/components/actions";
 import { AreaChart, Gauge } from "@/components/charts";
-import { Banner, Card, Empty, Metric, PageTitle, SourceTag } from "@/components/ui";
-import { formatDuration, formatKm, huDay, huNumber, sportLabel } from "@/lib/format";
+import { Banner, Card, Empty, Metric, MetricGrid, PageTitle, SourceTag } from "@/components/ui";
+import { formatDuration, formatKm, huDay, huNumber, huRelative, sportLabel } from "@/lib/format";
 import { loadDashboard } from "@/lib/load";
+import { catalogToday, groupMetrics } from "@/lib/metrics";
 import { readiness } from "@/lib/readiness";
 
 export default async function Page() {
@@ -17,6 +17,7 @@ export default async function Page() {
     load = [],
     insights = [],
     races = [],
+    body = [],
     account,
     tally,
     status,
@@ -26,32 +27,28 @@ export default async function Page() {
   const last = dailies.at(-1);
   const lastSleep = sleeps.at(-1);
   const lastHrv = hrv.at(-1);
+  const lastBody = body[0];
   const ready = readiness(sleeps, hrv, dailies);
-  const stale =
-    live &&
-    (!account?.last_sync_at || Date.now() - new Date(account.last_sync_at).getTime() > 6 * 3600_000);
+  const source = last?.source || activities[0]?.source || "demo";
+  const nextRace = races.filter((r) => r.status === "planned").at(-1);
+  const metricGroups = groupMetrics(catalogToday({ daily: last, sleep: lastSleep, hrv: lastHrv, body: lastBody }));
 
   if (!hasData) {
     return (
       <>
         <PageTitle kicker="Áttekintés" title="Napi forma" />
-        {live && <AutoSync stale={stale} />}
         <Empty />
       </>
     );
   }
 
-  const source = last?.source || activities[0]?.source || "demo";
-  const nextRace = races.filter((r) => r.status === "planned").at(-1);
-
   return (
     <>
-      {live && <AutoSync stale={stale} />}
       <PageTitle kicker="Áttekintés" title="Napi forma" />
       {source === "demo" && (
         <div className="mb-6">
           <Banner tone="demo" title="Mintaadatok">
-            A grafikonok mintasorozatot mutatnak, amíg a Garmin Connect OAuth le nem fut.{" "}
+            A grafikonok mintasorozatot mutatnak, amíg a Garmin szinkron le nem fut.{" "}
             <Link href="/csatlakozas" className="text-aqua-300 underline">
               Csatlakozás
             </Link>
@@ -60,16 +57,16 @@ export default async function Page() {
       )}
       {live && (
         <div className="mb-6">
-          <Banner tone="live" title="Garmin kapcsolat aktív">
-            Utolsó szinkron: {account?.last_sync_at ? new Date(account.last_sync_at).toLocaleString("hu-HU") : "még nem volt"}.
-            {account?.last_error ? ` Figyelem: ${account.last_error}` : ""}
+          <Banner tone={account?.last_error && !account?.last_sync_at ? "warn" : "live"} title="Garmin kapcsolat">
+            Utolsó sikeres szinkron: {account?.last_sync_at ? huRelative(account.last_sync_at) : "még nem volt"}.
+            {account?.last_error ? ` Figyelem: ${account.last_error}` : " Az adat a Personal API-ból jön."}
           </Banner>
         </div>
       )}
 
       <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         <Card className="shadow-glow">
-          <Gauge value={ready} label="Készültség" color={ready >= 70 ? "#b6e35b" : ready >= 50 ? "#f0b429" : "#ff5d7a"} />
+          <Gauge value={ready} label="Készültség" color={ready >= 70 ? "#3d5c48" : ready >= 50 ? "#8a6a24" : "#9b3a32"} />
         </Card>
         <Card>
           <div className="text-xs text-mist-500">Edzésterhelés (42 nap)</div>
@@ -92,12 +89,38 @@ export default async function Page() {
           hint={lastSleep?.score ? `Score ${lastSleep.score}` : undefined}
           tone="sleep"
         />
-        <Metric label="HRV" value={lastHrv?.last_night_avg ? `${lastHrv.last_night_avg} ms` : "—"} hint={lastHrv?.status || "éjszakai átlag"} tone="pulse" />
+        <Metric
+          label="HRV"
+          value={lastHrv?.last_night_avg ? `${lastHrv.last_night_avg} ms` : "—"}
+          hint={lastHrv?.status || "éjszakai átlag"}
+          tone="pulse"
+        />
         <Metric
           label="Body Battery"
           value={last?.body_battery_high != null ? String(last.body_battery_high) : "—"}
           hint={last?.avg_stress != null ? `stressz ${last.avg_stress}` : undefined}
           tone="ready"
+        />
+        <Metric
+          label="Nyugalmi pulzus"
+          value={last?.rest_hr != null ? `${last.rest_hr} bpm` : "—"}
+          hint={last?.avg_hr != null ? `átlag ${last.avg_hr}` : undefined}
+          tone="pulse"
+        />
+        <Metric
+          label="Aktív kalória"
+          value={last?.calories_active != null ? huNumber(last.calories_active) : "—"}
+          hint={last?.floors != null ? `${huNumber(last.floors, 0)} emelet` : undefined}
+        />
+        <Metric
+          label="VO₂max"
+          value={last?.vo2max != null ? huNumber(last.vo2max, 1) : "—"}
+          hint={last?.fitness_age ? `fitness kor ${last.fitness_age}` : undefined}
+        />
+        <Metric
+          label="Testsúly"
+          value={lastBody?.weight_kg != null ? `${huNumber(lastBody.weight_kg, 1)} kg` : "—"}
+          hint={lastBody?.bmi != null ? `BMI ${huNumber(lastBody.bmi, 1)}` : undefined}
         />
       </div>
 
@@ -155,6 +178,14 @@ export default async function Page() {
             </div>
           )}
         </Card>
+      </div>
+
+      <div className="mt-8">
+        <h2 className="mb-4 text-xl font-semibold">Mai Garmin mutatók</h2>
+        <p className="mb-4 text-sm text-mist-500">
+          Minden érték, amit a Personal API ebből a napból visszaadott, magyar címkével és mértékegységgel.
+        </p>
+        <MetricGrid groups={metricGroups} />
       </div>
     </>
   );

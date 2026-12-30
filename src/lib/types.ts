@@ -54,6 +54,7 @@ export type Daily = {
   vo2max: number | null;
   fitness_age: number | null;
   training_load_balance: number | null;
+  metrics?: Record<string, unknown> | null;
 };
 
 export type Sleep = {

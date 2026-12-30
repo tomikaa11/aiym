@@ -3,35 +3,29 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
-  --grid: rgba(62, 224, 196, 0.04);
+  color-scheme: light;
 }
 
 html,
 body {
   min-height: 100%;
-  background: #07090c;
-  color: #e8eef5;
+  background: #f3f2ee;
+  color: #171717;
 }
 
 body {
-  background-image:
-    radial-gradient(1200px 500px at 10% -10%, rgba(62, 224, 196, 0.08), transparent 50%),
-    radial-gradient(900px 400px at 100% 0%, rgba(139, 124, 255, 0.08), transparent 45%),
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: auto, auto, 48px 48px, 48px 48px;
+  background-image: linear-gradient(180deg, #f7f6f2 0%, #f3f2ee 40%, #efeee9 100%);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #243140 transparent;
+  scrollbar-color: #ddd9d0 transparent;
 }
 
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid #3ee0c4;
+  outline: 2px solid #2c4a44;
   outline-offset: 2px;
 }

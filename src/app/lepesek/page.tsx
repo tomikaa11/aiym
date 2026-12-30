@@ -33,8 +33,13 @@ export default async function Page() {
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <Metric label="Emelet" value={last.floors != null ? huNumber(last.floors, 0) : "—"} />
-        <Metric label="Mérsékelt perc" value={last.intensity_moderate != null ? String(last.intensity_moderate) : "—"} />
-        <Metric label="Intenzív perc" value={last.intensity_vigorous != null ? String(last.intensity_vigorous) : "—"} />
+        <Metric label="Mérsékelt intenzitás" value={last.intensity_moderate != null ? `${last.intensity_moderate} perc` : "—"} />
+        <Metric label="Erős intenzitás" value={last.intensity_vigorous != null ? `${last.intensity_vigorous} perc` : "—"} />
+        <Metric
+          label="Ülés"
+          value={last.metrics?.sedentary_min != null ? `${String(last.metrics.sedentary_min)} perc` : "—"}
+        />
+        <Metric label="Aktív idő" value={last.metrics?.active_min != null ? `${String(last.metrics.active_min)} perc` : "—"} />
       </div>
     </>
   );
