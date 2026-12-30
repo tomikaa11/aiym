@@ -1,5 +1,6 @@
 import { DemoButton, ImportForm, SyncButton } from "@/components/actions";
 import { Banner, Card, PageTitle } from "@/components/ui";
+import { huRelative } from "@/lib/format";
 import { loadCore } from "@/lib/load";
 
 const ENDPOINTS = [
@@ -25,9 +26,8 @@ export default async function Page() {
       <PageTitle kicker="Beállítás" title="Garmin csatlakozás" />
       {live ? (
         <Banner tone="live" title="Personal API kulcs be van kötve">
-          A GARMIN_PERSONAL_API_KEY az App Secrets-ből jön. Ez a gép nem látja az értéket; a közzétett app
-          használja a szinkronhoz. Utolsó szinkron:{" "}
-          {last ? new Date(last).toLocaleString("hu-HU") : "még nem volt"}.
+          A Garmin Personal API kulcs az App Secrets-ből jön. Utolsó sikeres szinkron:{" "}
+          {last ? huRelative(last) : "még nem volt"}.
           {core.account?.last_error ? ` ${core.account.last_error}` : ""}
         </Banner>
       ) : (

@@ -11,7 +11,7 @@ const ibm = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sportforma",
+  title: "Irondash",
   description: "Garmin Connect egészségi és edzésdashboard",
 };
 

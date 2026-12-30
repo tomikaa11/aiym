@@ -43,7 +43,7 @@ export async function loadDashboard() {
   const core = await loadCore();
   if (!core.session.signedIn) return { ...core, ready: false as const };
   const owner = core.session.owner;
-  const [dailies, sleeps, hrv, activities, load, insights, races, plan] = await Promise.all([
+  const [dailies, sleeps, hrv, activities, load, insights, races, plan, body] = await Promise.all([
     listDailies(owner, 42),
     listSleeps(owner, 21),
     listHrv(owner, 21),
@@ -52,6 +52,7 @@ export async function loadDashboard() {
     listInsights(owner),
     listRaces(owner),
     latestPlan(owner),
+    listBody(owner),
   ]);
-  return { ...core, ready: true as const, dailies, sleeps, hrv, activities, load, insights, races, plan };
+  return { ...core, ready: true as const, dailies, sleeps, hrv, activities, load, insights, races, plan, body };
 }

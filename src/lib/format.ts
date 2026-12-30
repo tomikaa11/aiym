@@ -41,6 +41,17 @@ export function huTime(value: string | Date) {
   }).format(d);
 }
 
+export function huRelative(value: string | Date | null | undefined) {
+  if (!value) return "még nem volt";
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return "még nem volt";
+  const sec = Math.round((Date.now() - d.getTime()) / 1000);
+  if (sec < 45) return "épp most";
+  if (sec < 3600) return `${Math.max(1, Math.round(sec / 60))} perce`;
+  if (sec < 86400) return `${Math.max(1, Math.round(sec / 3600))} órája`;
+  return `${huDate(d)} ${huTime(d)}`;
+}
+
 export function huNumber(n: number, digits = 0) {
   return new Intl.NumberFormat("hu-HU", {
     maximumFractionDigits: digits,

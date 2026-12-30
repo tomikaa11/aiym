@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 async function post(url: string, body?: FormData | object) {
   const init: RequestInit =
@@ -31,7 +31,7 @@ function Btn({
 }) {
   const cls =
     tone === "primary"
-      ? "bg-aqua-400 text-ink-950 hover:bg-aqua-300"
+      ? "bg-mist-100 text-ink-800 hover:bg-mist-300"
       : tone === "danger"
         ? "border border-pulse/40 text-pulse hover:bg-pulse/10"
         : "border border-ink-600 text-mist-100 hover:bg-ink-700";
@@ -164,7 +164,7 @@ export function ImportForm() {
       <button
         type="submit"
         disabled={busy}
-        className="rounded-full bg-aqua-400 px-4 py-2 text-sm font-semibold text-ink-950 disabled:opacity-60"
+        className="rounded-full bg-mist-100 px-4 py-2 text-sm font-semibold text-ink-800 disabled:opacity-60"
       >
         {busy ? "Import…" : "Fájlok importálása"}
       </button>
@@ -246,20 +246,10 @@ export function RaceForm() {
       <input name="race_date" type="date" required className="rounded-lg border border-ink-600 bg-ink-900 px-3 py-2 text-sm" />
       <input name="distance_km" type="number" step="0.1" placeholder="Táv (km)" className="rounded-lg border border-ink-600 bg-ink-900 px-3 py-2 text-sm" />
       <input name="goal" placeholder="Célidő (pl. 1:40:00)" className="rounded-lg border border-ink-600 bg-ink-900 px-3 py-2 text-sm" />
-      <button disabled={busy} className="rounded-full bg-aqua-400 px-4 py-2 text-sm font-semibold text-ink-950 sm:col-span-2">
+      <button disabled={busy} className="rounded-full bg-mist-100 px-4 py-2 text-sm font-semibold text-ink-800 sm:col-span-2">
         Verseny mentése
       </button>
     </form>
   );
 }
 
-export function AutoSync({ stale }: { stale: boolean }) {
-  const router = useRouter();
-  useEffect(() => {
-    if (!stale) return;
-    fetch("/api/garmin/sync", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
-      .then(() => router.refresh())
-      .catch(() => undefined);
-  }, [stale, router]);
-  return null;
-}

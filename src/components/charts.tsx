@@ -13,7 +13,7 @@ function dims(values: number[], w: number, h: number, pad = 8) {
 export function AreaChart({
   values,
   labels,
-  color = "#3ee0c4",
+  color = "#2c4a44",
   height = 140,
 }: {
   values: number[];
@@ -41,10 +41,10 @@ export function AreaChart({
       <path d={line} fill="none" stroke={color} strokeWidth="2.2" />
       {labels && labels.length > 1 && (
         <>
-          <text x="8" y={h - 2} fill="#8b9cb0" fontSize="10">
+          <text x="8" y={h - 2} fill="#6b6b6b" fontSize="10">
             {labels[0]}
           </text>
-          <text x={w - 8} y={h - 2} fill="#8b9cb0" fontSize="10" textAnchor="end">
+          <text x={w - 8} y={h - 2} fill="#6b6b6b" fontSize="10" textAnchor="end">
             {labels.at(-1)}
           </text>
         </>
@@ -55,7 +55,7 @@ export function AreaChart({
 
 export function BarChart({
   values,
-  color = "#6ea8ff",
+  color = "#4a5878",
   height = 120,
 }: {
   values: number[];
@@ -92,7 +92,7 @@ export function BarChart({
 export function Gauge({
   value,
   label,
-  color = "#3ee0c4",
+  color = "#2c4a44",
 }: {
   value: number;
   label: string;
@@ -106,9 +106,9 @@ export function Gauge({
   return (
     <div className="flex items-center gap-4">
       <svg viewBox="0 0 140 140" className="h-28 w-28">
-        <circle cx="70" cy="70" r={r} fill="none" stroke="#1c2733" strokeWidth="12" strokeDasharray={`${c * 0.75} ${c}`} strokeDashoffset={c * 0.125} strokeLinecap="round" transform="rotate(135 70 70)" />
+        <circle cx="70" cy="70" r={r} fill="none" stroke="#ddd9d0" strokeWidth="12" strokeDasharray={`${c * 0.75} ${c}`} strokeDashoffset={c * 0.125} strokeLinecap="round" transform="rotate(135 70 70)" />
         <circle cx="70" cy="70" r={r} fill="none" stroke={color} strokeWidth="12" strokeDasharray={`${dash} ${gap}`} strokeDashoffset={c * 0.125} strokeLinecap="round" transform="rotate(135 70 70)" />
-        <text x="70" y="76" textAnchor="middle" fill="#e8eef5" fontSize="28" fontFamily="var(--font-ibm)" fontWeight="600">
+        <text x="70" y="76" textAnchor="middle" fill="#171717" fontSize="28" fontFamily="var(--font-ibm)" fontWeight="600">
           {Math.round(v)}
         </text>
       </svg>
@@ -126,7 +126,7 @@ export function Hypnogram({
   stages: { t: number; stage: "awake" | "rem" | "light" | "deep"; dur: number }[];
 }) {
   const order = { awake: 0, rem: 1, light: 2, deep: 3 };
-  const colors = { awake: "#f0b429", rem: "#8b7cff", light: "#6ea8ff", deep: "#1fbfa4" };
+  const colors = { awake: "#8a6a24", rem: "#4a5878", light: "#7a8494", deep: "#2c4a44" };
   const total = stages.reduce((a, s) => a + s.dur, 0) || 1;
   const w = 640;
   const h = 90;
@@ -161,7 +161,7 @@ export function MiniMap({ points }: { points: { lat: number; lon: number }[] }) 
   const d = points.map((p, i) => `${i ? "L" : "M"}${sx(p.lon).toFixed(1)},${sy(p.lat).toFixed(1)}`).join(" ");
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full rounded-xl bg-ink-900">
-      <path d={d} fill="none" stroke="#3ee0c4" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke="#2c4a44" strokeWidth="2.4" strokeLinejoin="round" />
     </svg>
   );
 }

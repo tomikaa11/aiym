@@ -117,6 +117,25 @@ function nestedKey(v: unknown): string {
   return String(v || "");
 }
 
+function secMin(v: unknown) {
+  const n = num(v);
+  return n == null ? null : Math.round(n / 60);
+}
+
+function dailyMetrics(row: Record<string, unknown>) {
+  return {
+    step_goal: num(row.dailyStepGoal),
+    sedentary_min: secMin(row.sedentarySeconds),
+    active_min: secMin(row.activeSeconds),
+    highly_active_min: secMin(row.highlyActiveSeconds),
+    calories_total: num(row.wellnessKilocalories ?? row.totalKilocalories),
+    min_hr: num(row.minHeartRate),
+    hydration_goal_ml: num(row.hydrationGoalInML),
+    sweat_ml: num(row.sweatLossInML),
+    stress_qualifier: row.stressQualifier ? String(row.stressQualifier) : null,
+  };
+}
+
 export async function pullPersonal(owner: string, token: string, days = 28) {
   const to = todayISO();
   const from = addDaysISO(to, -(days - 1));
@@ -154,13 +173,23 @@ export async function pullPersonal(owner: string, token: string, days = 28) {
         await sql(
           `insert into dailies (
             id, owner, day, source, steps, floors, distance_m, calories_active, calories_bmr,
-            intensity_moderate, intensity_vigorous, rest_hr, avg_hr, max_hr, avg_stress,
-            body_battery_high, body_battery_low, hydration_ml, raw
-          ) values ($1,$2,$3,'garmin',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+            intensity_moderate, intensity_vigorous, rest_hr, avg_hr, max_hr, avg_stress, max_stress,
+            body_battery_high, body_battery_low, body_battery_charged, body_battery_drained,
+            hydration_ml, respiration_avg, spo2_avg, raw, metrics
+          ) values ($1,$2,$3,'garmin',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
           on conflict (owner, day) do update set
             steps = coalesce(excluded.steps, dailies.steps),
             rest_hr = coalesce(excluded.rest_hr, dailies.rest_hr),
+            avg_hr = coalesce(excluded.avg_hr, dailies.avg_hr),
             calories_active = coalesce(excluded.calories_active, dailies.calories_active),
+            avg_stress = coalesce(excluded.avg_stress, dailies.avg_stress),
+            max_stress = coalesce(excluded.max_stress, dailies.max_stress),
+            body_battery_high = coalesce(excluded.body_battery_high, dailies.body_battery_high),
+            body_battery_low = coalesce(excluded.body_battery_low, dailies.body_battery_low),
+            hydration_ml = coalesce(excluded.hydration_ml, dailies.hydration_ml),
+            respiration_avg = coalesce(excluded.respiration_avg, dailies.respiration_avg),
+            spo2_avg = coalesce(excluded.spo2_avg, dailies.spo2_avg),
+            metrics = coalesce(excluded.metrics, dailies.metrics),
             raw = excluded.raw, source = 'garmin'`,
           [
             `gar-day-${owner}-${day}`,
@@ -177,10 +206,16 @@ export async function pullPersonal(owner: string, token: string, days = 28) {
             num(row.averageHeartRate),
             num(row.maxHeartRate),
             num(row.averageStressLevel),
+            num(row.maxStressLevel),
             num(row.bodyBatteryHighestValue ?? row.bodyBatteryMostRecentValue),
             num(row.bodyBatteryLowestValue),
+            num(row.bodyBatteryChargedValue),
+            num(row.bodyBatteryDrainedValue),
             num(row.hydrationInML ?? row.hydration),
+            num(row.averageRespirationValue ?? row.respiration),
+            num(row.averageSpo2 ?? row.spo2 ?? row.averageSpO2),
             JSON.stringify(row),
+            JSON.stringify(dailyMetrics(row)),
           ],
         );
       }
@@ -456,11 +491,95 @@ export async function pullPersonal(owner: string, token: string, days = 28) {
     });
   }
 
-  await sql(
-    `update garmin_accounts set last_sync_at = now(), last_error = $2, token_expires_at = coalesce(token_expires_at, now() + interval '24 hours')
-     where owner = $1`,
-    [owner, notes.length ? notes.slice(0, 8).join(" · ") : null],
-  );
+  await safe("kalória", async () => {
+    for (const [a, b] of chunks(from, to, 28)) {
+      const data = await gget(token, `/usersummary-service/stats/calories/daily/${a}/${b}`);
+      for (const row of asArr(data)) {
+        const day = String(row.calendarDate || row.date || "").slice(0, 10);
+        if (!day) continue;
+        await sql(
+          `update dailies set calories_active = coalesce($3, calories_active), calories_bmr = coalesce($4, calories_bmr)
+           where owner = $1 and day = $2`,
+          [owner, day, num(row.activeKilocalories ?? row.value), num(row.bmrKilocalories)],
+        );
+      }
+    }
+  });
+
+  await safe("emelet", async () => {
+    for (const [a, b] of chunks(from, to, 28)) {
+      const data = await gget(token, `/usersummary-service/stats/floors/daily/${a}/${b}`);
+      for (const row of asArr(data)) {
+        const day = String(row.calendarDate || row.date || "").slice(0, 10);
+        if (!day) continue;
+        await sql(`update dailies set floors = coalesce($3, floors) where owner = $1 and day = $2`, [
+          owner,
+          day,
+          num(row.floorsAscended ?? row.value),
+        ]);
+      }
+    }
+  });
+
+  await safe("intenzitás", async () => {
+    for (const [a, b] of chunks(from, to, 28)) {
+      const data = await gget(token, `/usersummary-service/stats/intensityMinutes/daily/${a}/${b}`);
+      for (const row of asArr(data)) {
+        const day = String(row.calendarDate || row.date || "").slice(0, 10);
+        if (!day) continue;
+        await sql(
+          `update dailies set intensity_moderate = coalesce($3, intensity_moderate), intensity_vigorous = coalesce($4, intensity_vigorous)
+           where owner = $1 and day = $2`,
+          [owner, day, num(row.moderateValue ?? row.weeklyModerate), num(row.vigorousValue ?? row.weeklyVigorous)],
+        );
+      }
+    }
+  });
+
+  await safe("edzésstátusz", async () => {
+    const data = await gget(token, `/metrics-service/metrics/trainingstatus/aggregated/${to}`);
+    const row = data && typeof data === "object" ? (data as Record<string, unknown>) : null;
+    const status =
+      row &&
+      String(
+        (row.mostRecentTrainingStatus as { trainingStatus?: number } | undefined)?.trainingStatus ??
+          row.trainingStatusPhrase ??
+          row.trainingStatus ??
+          "",
+      );
+    if (status) {
+      await sql(
+        `update dailies set metrics = coalesce(metrics, '{}'::jsonb) || $3::jsonb where owner = $1 and day = $2`,
+        [owner, to, JSON.stringify({ training_status: status })],
+      );
+    }
+  });
+
+  for (const [day] of chunks(addDaysISO(to, -6), to, 1)) {
+    await safe(`légzés ${day}`, async () => {
+      const data = await gget(token, `/wellness-service/wellness/daily/respiration/${day}`);
+      const avg =
+        data && typeof data === "object"
+          ? num((data as { avgSleepRespirationValue?: number; avgWakingRespirationValue?: number }).avgWakingRespirationValue) ??
+            num((data as { avgSleepRespirationValue?: number }).avgSleepRespirationValue)
+          : null;
+      if (avg) await sql(`update dailies set respiration_avg = $3 where owner = $1 and day = $2`, [owner, day, avg]);
+    });
+    await safe(`vérnyomás ${day}`, async () => {
+      const data = await gget(token, `/bloodpressure-service/bloodpressure/day/${day}`);
+      const list = asArr(data);
+      const last = list.at(-1);
+      if (!last) return;
+      const sys = num(last.systolic ?? last.systolicValue);
+      const dia = num(last.diastolic ?? last.diastolicValue);
+      if (sys || dia) {
+        await sql(
+          `update dailies set metrics = coalesce(metrics, '{}'::jsonb) || $3::jsonb where owner = $1 and day = $2`,
+          [owner, day, JSON.stringify({ bp_sys: sys, bp_dia: dia })],
+        );
+      }
+    });
+  }
 
   return { ok: true, notes };
 }

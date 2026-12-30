@@ -1,6 +1,6 @@
-# Sportforma
+# Irondash
 
-Magyar nyelvű Garmin-edződashboard Tamás Trefa számára. Privát Grok Build app: a belépést a platform adja, saját login nincs.
+Magyar nyelvű Garmin-edződashboard. Privát Grok Build app: a belépést a platform adja, saját login nincs. A közzétett cím továbbra is garmindash.
 
 ## Garmin kapcsolat
 

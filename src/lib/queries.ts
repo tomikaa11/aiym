@@ -48,9 +48,9 @@ export async function getAccount(owner: string): Promise<GarminAccount | null> {
     mode: r.mode,
     garmin_user_id: r.garmin_user_id,
     connected_at: r.connected_at,
-    last_sync_at: r.last_sync_at,
+    last_sync_at: r.last_sync_at ? asIso(r.last_sync_at) : null,
     last_error: r.last_error,
-    token_expires_at: r.token_expires_at,
+    token_expires_at: r.token_expires_at ? asIso(r.token_expires_at) : null,
     has_personal_key: Boolean(process.env.GARMIN_PERSONAL_API_KEY?.trim()),
   };
 }
@@ -90,7 +90,14 @@ export async function listDailies(owner: string, days = 90): Promise<Daily[]> {
     `select * from dailies where owner = $1 and day >= $2 order by day asc`,
     [owner, from],
   );
-  return rows.map((r) => ({ ...r, day: dayStr(r.day) }));
+  return rows.map((r) => ({
+    ...r,
+    day: dayStr(r.day),
+    metrics:
+      r.metrics && typeof r.metrics === "string"
+        ? (JSON.parse(r.metrics) as Record<string, unknown>)
+        : ((r.metrics as Record<string, unknown> | null) ?? null),
+  }));
 }
 
 export async function listSleeps(owner: string, days = 90): Promise<Sleep[]> {

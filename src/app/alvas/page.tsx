@@ -19,6 +19,10 @@ export default async function Page() {
         <Metric label="Alvás-score" value={last.score != null ? String(last.score) : "—"} />
         <Metric label="Mélyalvás" value={formatDuration(last.deep_sec)} />
         <Metric label="REM" value={formatDuration(last.rem_sec)} />
+        <Metric label="Könnyű alvás" value={formatDuration(last.light_sec)} />
+        <Metric label="Ébrenlét" value={formatDuration(last.awake_sec)} />
+        <Metric label="Alvás SpO₂" value={last.avg_spo2 != null ? `${last.avg_spo2} %` : "—"} />
+        <Metric label="Alvás légzés" value={last.avg_respiration != null ? `${last.avg_respiration} / perc` : "—"} />
       </div>
       <Card className="mt-4">
         <h2 className="mb-3 text-sm text-mist-500">Alvásidő (28 nap)</h2>
