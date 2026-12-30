@@ -1,0 +1,35 @@
+import { sql } from "../db";
+import { garminPersonalKey } from "./config";
+import { obtainToken, pullPersonal } from "./personal";
+
+export async function syncOwner(owner: string, opts?: { days?: number }) {
+  const days = opts?.days ?? 28;
+  const key = garminPersonalKey();
+  if (!key) {
+    throw new Error(
+      "A GARMIN_PERSONAL_API_KEY nincs beállítva. Add meg az Apps > App Secrets oldalon, majd szinkronizálj újra.",
+    );
+  }
+
+  await sql(
+    `insert into garmin_accounts (owner, mode, connected_at, last_error)
+     values ($1, 'personal', now(), null)
+     on conflict (owner) do update set mode = 'personal'`,
+    [owner],
+  );
+
+  const token = await obtainToken(key);
+  const result = await pullPersonal(owner, token.access, days);
+  await sql(
+    `update garmin_accounts
+     set access_token = $2, token_expires_at = $3, last_sync_at = now(), last_error = $4, mode = 'personal'
+     where owner = $1`,
+    [
+      owner,
+      token.access,
+      new Date(token.exp * 1000).toISOString(),
+      result.notes.filter((n) => /hiba|401|403/.test(n)).slice(0, 6).join(" · ") || null,
+    ],
+  );
+  return { used: "personal" as const, notes: result.notes };
+}
