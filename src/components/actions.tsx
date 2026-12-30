@@ -22,12 +22,16 @@ function Btn({
   children,
   onClick,
   busy,
+  disabled,
   tone = "primary",
+  type = "button",
 }: {
   children: React.ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
   busy?: boolean;
+  disabled?: boolean;
   tone?: "primary" | "ghost" | "danger";
+  type?: "button" | "submit";
 }) {
   const cls =
     tone === "primary"
@@ -37,8 +41,8 @@ function Btn({
         : "border border-ink-600 text-mist-100 hover:bg-ink-700";
   return (
     <button
-      type="button"
-      disabled={busy}
+      type={type}
+      disabled={busy || disabled}
       onClick={onClick}
       className={`rounded-full px-4 py-2 text-sm font-semibold disabled:opacity-60 ${cls}`}
     >
@@ -174,31 +178,48 @@ export function ImportForm() {
   );
 }
 
-export function PlanButton() {
+export function PlanForm() {
   const router = useRouter();
+  const [goal, setGoal] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   return (
-    <div>
-      <Btn
-        busy={busy}
-        onClick={async () => {
-          setBusy(true);
-          setErr("");
-          try {
-            await post("/api/plan");
-            router.refresh();
-          } catch (e) {
-            setErr(e instanceof Error ? e.message : "Hiba");
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
+    <form
+      className="space-y-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setErr("");
+        try {
+          await post("/api/plan", { goal });
+          router.refresh();
+        } catch (e) {
+          setErr(e instanceof Error ? e.message : "Hiba");
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <label htmlFor="plan-goal" className="block text-sm font-medium text-mist-100">
+        Mi a célod?
+      </label>
+      <textarea
+        id="plan-goal"
+        name="goal"
+        rows={2}
+        value={goal}
+        onChange={(e) => setGoal(e.target.value)}
+        placeholder="pl. triathlon, labdarúgás, futás, félmaraton…"
+        className="w-full resize-none rounded-xl border border-ink-600 bg-ink-900 px-3 py-2.5 text-sm text-mist-100 placeholder:text-mist-500"
+      />
+      <p className="text-xs text-mist-500">
+        Szabad szöveg. A motor triathlon / labdarúgás / futás / egyéb célokra szabja a 4 hetet a Garmin terhelés, alvás és HRV alapján.
+      </p>
+      <Btn busy={busy} type="submit" disabled={goal.trim().length < 2}>
         4 hetes terv készítése
       </Btn>
-      {err && <p className="mt-2 text-sm text-pulse">{err}</p>}
-    </div>
+      {err && <p className="text-sm text-pulse">{err}</p>}
+    </form>
   );
 }
 

@@ -120,6 +120,7 @@ export const sportLabel: Record<string, string> = {
   swim: "Úszás",
   yoga: "Jóga",
   cardio: "Kardió",
+  football: "Labdarúgás",
   other: "Egyéb",
 };
 

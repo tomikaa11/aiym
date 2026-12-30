@@ -115,6 +115,30 @@ export type Race = {
   notes: string | null;
 };
 
+export type Snapshot = {
+  ctl: number;
+  atl: number;
+  tsb: number;
+  sleepAvg: number;
+  sleepScore: number;
+  hrv: number;
+  hrvTrend: string;
+  restHr: number;
+  bb: number;
+  steps: number;
+  weekKm: number;
+  sports: string[];
+  recent: { title: string; sport: string; load: number | null; day: string }[];
+};
+
+export type PlanGoal = {
+  original: string;
+  kind: string;
+  label: string;
+  sports: string[];
+  hint: string;
+};
+
 export type Plan = {
   id: string;
   owner: string;
@@ -122,7 +146,7 @@ export type Plan = {
   title: string;
   summary: string | null;
   weeks: PlanWeek[];
-  based_on: Record<string, unknown> | null;
+  based_on: { snapshot?: Snapshot; goal?: PlanGoal } | Record<string, unknown> | null;
   model: string | null;
 };
 
