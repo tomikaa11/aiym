@@ -1,6 +1,6 @@
 import { BarChart, Hypnogram } from "@/components/charts";
 import { Card, Empty, Metric, PageTitle } from "@/components/ui";
-import { formatDuration, huDay } from "@/lib/format";
+import { formatSleep, huDay } from "@/lib/format";
 import { loadSession } from "@/lib/load";
 import { listSleeps } from "@/lib/queries";
 
@@ -15,12 +15,12 @@ export default async function Page() {
     <>
       <PageTitle kicker="Regeneráció" title="Alvás" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric label="Időtartam" value={formatDuration(last.duration_sec)} tone="sleep" />
+        <Metric label="Időtartam" value={formatSleep(last.duration_sec)} tone="sleep" />
         <Metric label="Alvás-score" value={last.score != null ? String(last.score) : "—"} />
-        <Metric label="Mélyalvás" value={formatDuration(last.deep_sec)} />
-        <Metric label="REM" value={formatDuration(last.rem_sec)} />
-        <Metric label="Könnyű alvás" value={formatDuration(last.light_sec)} />
-        <Metric label="Ébrenlét" value={formatDuration(last.awake_sec)} />
+        <Metric label="Mélyalvás" value={formatSleep(last.deep_sec)} />
+        <Metric label="REM" value={formatSleep(last.rem_sec)} />
+        <Metric label="Könnyű alvás" value={formatSleep(last.light_sec)} />
+        <Metric label="Ébrenlét" value={formatSleep(last.awake_sec)} />
         <Metric label="Alvás SpO₂" value={last.avg_spo2 != null ? `${last.avg_spo2} %` : "—"} />
         <Metric label="Alvás légzés" value={last.avg_respiration != null ? `${last.avg_respiration} / perc` : "—"} />
       </div>
@@ -51,7 +51,7 @@ export default async function Page() {
             <li key={s.id} className="flex justify-between border-b border-ink-600 py-2">
               <span>{huDay(s.day)}</span>
               <span className="font-mono text-mist-300">
-                {formatDuration(s.duration_sec)} · {s.score ?? "—"}
+                {formatSleep(s.duration_sec)} · {s.score ?? "—"}
               </span>
             </li>
           ))}

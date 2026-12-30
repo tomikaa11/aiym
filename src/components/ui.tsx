@@ -8,7 +8,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-2xl border border-ink-600/80 bg-ink-800/80 p-5 backdrop-blur ${className}`}>
+    <section className={`rounded-2xl border border-ink-600 bg-ink-800 p-5 shadow-sm ${className}`}>
       {children}
     </section>
   );
@@ -94,7 +94,7 @@ export function Banner({
           ? "border-sleep/40"
           : "border-ink-600";
   return (
-    <div className={`rounded-xl border ${border} bg-ink-900/70 px-4 py-3 text-sm text-mist-300`}>
+    <div className={`rounded-xl border ${border} bg-ink-800 px-4 py-3 text-sm text-mist-300`}>
       <div className="font-medium text-mist-100">{title}</div>
       <div className="mt-1">{children}</div>
     </div>
