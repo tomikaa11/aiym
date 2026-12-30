@@ -1,5 +1,5 @@
 import { sql } from "./db";
-import { formatDuration, formatKm, huNumber, sportLabel } from "./format";
+import { asIso, formatDuration, formatKm, huNumber, sportLabel } from "./format";
 import type { Activity, Daily, HrvDay, LoadPoint, Plan, PlanWeek, Sleep } from "./types";
 
 const DISCLAIMER =
@@ -59,7 +59,7 @@ export function snapshotFrom(
       title: a.title,
       sport: sportLabel[a.sport] || a.sport,
       load: a.training_load,
-      day: (a.start_time instanceof Date ? a.start_time.toISOString() : String(a.start_time)).slice(0, 10),
+      day: asIso(a.start_time).slice(0, 10),
     })),
   };
 }

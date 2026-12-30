@@ -1,6 +1,6 @@
 import { sql } from "./db";
 import { generateDemo } from "./demo";
-import { addDaysISO, todayISO } from "./format";
+import { addDaysISO, asIso, todayISO } from "./format";
 import type {
   Activity,
   BodyComp,
@@ -53,11 +53,6 @@ export async function getAccount(owner: string): Promise<GarminAccount | null> {
     token_expires_at: r.token_expires_at,
     has_personal_key: Boolean(process.env.GARMIN_PERSONAL_API_KEY?.trim()),
   };
-}
-
-function asIso(v: unknown): string {
-  if (v instanceof Date) return v.toISOString();
-  return String(v ?? "");
 }
 
 export async function listActivities(owner: string, limit = 80): Promise<Activity[]> {

@@ -1,5 +1,10 @@
 const TZ = "Europe/Budapest";
 
+export function asIso(v: unknown): string {
+  if (v instanceof Date) return v.toISOString();
+  return String(v ?? "");
+}
+
 function asDate(value: string | Date) {
   if (value instanceof Date) return value;
   if (value.includes("T") || /Z$|[+-]\d\d:\d\d$/.test(value)) return new Date(value);
