@@ -3,7 +3,8 @@ import { Banner, Card, PageTitle } from "@/components/ui";
 import { DISCLAIMER } from "@/lib/ai";
 import { huNumber, sportLabel } from "@/lib/format";
 import { loadSession } from "@/lib/load";
-import { latestPlan } from "@/lib/queries";
+import { livePlan } from "@/lib/plan-progress";
+import { latestPlan, listActivities, listHrv, listSleeps } from "@/lib/queries";
 import type { PlanGoal, Snapshot } from "@/lib/types";
 
 function planMeta(based: unknown): { goal: PlanGoal | null; snap: Snapshot | null } {
@@ -24,20 +25,26 @@ const loadTone: Record<string, string> = {
 export default async function Page() {
   const session = await loadSession();
   if (!session.signedIn) return null;
-  const plan = await latestPlan(session.owner);
+  const [plan, activities, sleeps, hrv] = await Promise.all([
+    latestPlan(session.owner),
+    listActivities(session.owner, 80),
+    listSleeps(session.owner, 14),
+    listHrv(session.owner, 14),
+  ]);
   const { goal, snap } = planMeta(plan?.based_on);
+  const lived = plan ? livePlan(plan, activities, sleeps, hrv) : null;
 
   return (
     <>
       <PageTitle kicker="AI edző" title="Edzésterv" />
       <Banner tone="info" title="Nem orvosi tanács">
-        {DISCLAIMER} Írd be a sportot vagy célt szabadon. Modell nélkül is sport-specifikus 4 hetes terv készül a Garmin
-        terhelés, alvás és HRV alapján.
+        {DISCLAIMER} Írd be a sportot vagy célt szabadon. A heti terv a Garmin tevékenységekhez igazodik: a meglevő
+        edzések pipálva vannak, gyenge alvás vagy HRV esetén a következő napok könnyebbek.
       </Banner>
       <Card className="mt-4">
         <PlanForm />
       </Card>
-      {!plan ? (
+      {!plan || !lived ? (
         <Card className="mt-4 py-12 text-center text-mist-400">Még nincs terv. Írd be a célt, és készül 4 hét.</Card>
       ) : (
         <div className="mt-4 space-y-4">
@@ -73,30 +80,55 @@ export default async function Page() {
                   <dd className="font-mono text-mist-100">{huNumber(snap.sleepAvg, 1)} ó</dd>
                 </div>
                 <div>
-                  <dt className="text-mist-500">Heti km</dt>
-                  <dd className="font-mono text-mist-100">{huNumber(snap.weekKm, 0)} km</dd>
+                  <dt className="text-mist-500">Megvan</dt>
+                  <dd className="font-mono text-mist-100">
+                    {lived.doneCount}/{lived.sessionCount} edzés
+                  </dd>
                 </div>
               </dl>
             ) : null}
+            {lived.recovery.weak ? (
+              <p className="mt-3 text-sm text-load">{lived.recovery.why}</p>
+            ) : null}
             <p className="mt-3 text-xs text-mist-500">Napló-alapú edzőmotor (nem orvosi modell)</p>
           </Card>
-          {(plan.weeks || []).map((w) => (
+          {lived.weeks.map((w) => (
             <Card key={w.week}>
               <h3 className="font-medium">
                 {w.week}. hét — {w.focus}
               </h3>
               <ul className="mt-3 divide-y divide-ink-600">
                 {w.days.map((d) => (
-                  <li key={d.day} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                  <li key={`${w.week}-${d.date}`} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-mist-500">{d.day}</span>
+                        <span className="text-mist-500">
+                          {d.day} · {d.date}
+                        </span>
                         <span className="rounded-full border border-ink-600 px-2 py-0.5 text-[10px] uppercase tracking-wider text-mist-400">
                           {sportLabel[d.sport] || d.sport}
                         </span>
+                        {d.isToday ? (
+                          <span className="rounded-full border border-aqua-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-aqua-400">
+                            Ma
+                          </span>
+                        ) : null}
+                        {d.done ? (
+                          <span className="rounded-full border border-ready/50 px-2 py-0.5 text-[10px] uppercase tracking-wider text-ready">
+                            Megvan
+                          </span>
+                        ) : null}
+                        {d.eased ? (
+                          <span className="rounded-full border border-load/50 px-2 py-0.5 text-[10px] uppercase tracking-wider text-load">
+                            Könnyített
+                          </span>
+                        ) : null}
                       </div>
-                      <div className="mt-1 font-medium">{d.title}</div>
+                      <div className={`mt-1 font-medium ${d.done ? "text-mist-400 line-through" : ""}`}>{d.title}</div>
                       <p className="text-mist-400">{d.detail}</p>
+                      {d.match ? (
+                        <p className="mt-1 text-xs text-ready">Garmin: {d.match.title}</p>
+                      ) : null}
                     </div>
                     <span
                       className={`h-fit rounded-full border px-2 py-0.5 text-xs uppercase tracking-wider ${loadTone[d.load] || "border-ink-600 text-mist-500"}`}

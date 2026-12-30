@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { AreaChart, Gauge } from "@/components/charts";
+import { TodayWorkout } from "@/components/today-workout";
 import { Banner, Card, Empty, Metric, MetricGrid, PageTitle, SourceTag } from "@/components/ui";
 import { formatDuration, formatKm, formatSleep, huDay, huNumber, huRelative, sportLabel } from "@/lib/format";
 import { loadDashboard } from "@/lib/load";
 import { catalogToday, groupMetrics } from "@/lib/metrics";
+import { livePlan } from "@/lib/plan-progress";
 import { readiness } from "@/lib/readiness";
 
 export default async function Page() {
@@ -21,7 +23,9 @@ export default async function Page() {
     account,
     tally,
     status,
+    plan,
   } = data;
+  const lived = plan ? livePlan(plan, activities, sleeps, hrv) : null;
   const hasData = (tally?.days || 0) + (tally?.activities || 0) > 0;
   const live = Boolean(status?.personalEnv || account?.mode === "personal");
   const last = dailies.at(-1);
@@ -63,6 +67,10 @@ export default async function Page() {
           </Banner>
         </div>
       )}
+
+      <div className="mb-6">
+        <TodayWorkout today={lived?.today ?? null} recovery={lived?.recovery ?? null} />
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         <Card className="shadow-glow">

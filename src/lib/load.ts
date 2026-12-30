@@ -47,7 +47,7 @@ export async function loadDashboard() {
     listDailies(owner, 42),
     listSleeps(owner, 21),
     listHrv(owner, 21),
-    listActivities(owner, 12),
+    listActivities(owner, 80),
     trainingLoadSeries(owner, 42),
     listInsights(owner),
     listRaces(owner),
