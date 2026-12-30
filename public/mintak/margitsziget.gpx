@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Sportforma">
+  <trk>
+    <name>Margitsziget minta kör</name>
+    <trkseg>
+      <trkpt lat="47.5275" lon="19.0468"><ele>104</ele><time>2026-12-20T07:12:00Z</time></trkpt>
+      <trkpt lat="47.5335" lon="19.0468"><ele>105</ele><time>2026-12-20T07:16:00Z</time></trkpt>
+      <trkpt lat="47.5390" lon="19.0500"><ele>106</ele><time>2026-12-20T07:22:00Z</time></trkpt>
+      <trkpt lat="47.5335" lon="19.0530"><ele>105</ele><time>2026-12-20T07:28:00Z</time></trkpt>
+      <trkpt lat="47.5275" lon="19.0468"><ele>104</ele><time>2026-12-20T07:34:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

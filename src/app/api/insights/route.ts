@@ -1,0 +1,22 @@
+import { snapshotFrom, writeInsights } from "@/lib/ai";
+import { fail, json, withUser } from "@/lib/http";
+import { listActivities, listDailies, listHrv, listSleeps, trainingLoadSeries } from "@/lib/queries";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(request: Request) {
+  const ctx = await withUser(request);
+  if (ctx.error) return ctx.error;
+  const [dailies, sleeps, hrv, activities, load] = await Promise.all([
+    listDailies(ctx.owner, 42),
+    listSleeps(ctx.owner, 21),
+    listHrv(ctx.owner, 21),
+    listActivities(ctx.owner, 40),
+    trainingLoadSeries(ctx.owner, 42),
+  ]);
+  if (!dailies.length && !activities.length) {
+    return fail("Nincs elég adat.");
+  }
+  const items = await writeInsights(ctx.owner, snapshotFrom(dailies, sleeps, hrv, activities, load));
+  return json({ items });
+}

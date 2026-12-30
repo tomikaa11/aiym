@@ -1,0 +1,15 @@
+export const NAV = [
+  { href: "/", label: "Áttekintés", kicker: "Dashboard" },
+  { href: "/tevekenysegek", label: "Tevékenységek", kicker: "Edzések" },
+  { href: "/edzesterheles", label: "Edzésterhelés", kicker: "CTL / ATL / TSB" },
+  { href: "/pulzus", label: "Pulzus és HRV", kicker: "Szív" },
+  { href: "/alvas", label: "Alvás", kicker: "Regeneráció" },
+  { href: "/keszultseg", label: "Body Battery", kicker: "Stressz" },
+  { href: "/lepesek", label: "Lépések", kicker: "Kalória" },
+  { href: "/egeszseg", label: "Egészségi mutatók", kicker: "SpO₂ · légzés" },
+  { href: "/testosszetetel", label: "Testösszetétel", kicker: "Súly" },
+  { href: "/versenyek", label: "Versenyek", kicker: "Célok" },
+  { href: "/edzesterv", label: "Edzésterv", kicker: "AI" },
+  { href: "/betekintesek", label: "Betekintések", kicker: "AI" },
+  { href: "/csatlakozas", label: "Garmin csatlakozás", kicker: "Beállítás" },
+];
