@@ -75,6 +75,15 @@ export function formatDuration(sec?: number | null) {
   return `${m}:${String(r).padStart(2, "0")}`;
 }
 
+export function formatSleep(sec?: number | null) {
+  if (sec == null || !Number.isFinite(sec)) return "—";
+  const s = Math.max(0, Math.round(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h > 0) return `${h} ó ${String(m).padStart(2, "0")} p`;
+  return `${m} p`;
+}
+
 export function formatPace(distanceM?: number | null, durationSec?: number | null) {
   if (!distanceM || !durationSec || distanceM < 50) return "—";
   const secPerKm = durationSec / (distanceM / 1000);

@@ -1,4 +1,4 @@
-import { formatDuration, formatKm, huNumber } from "./format";
+import { formatKm, formatSleep, huNumber } from "./format";
 import type { BodyComp, Daily, HrvDay, Sleep } from "./types";
 
 export type ShownMetric = {
@@ -71,12 +71,12 @@ export function catalogToday(opts: {
     add(out, "Teljesítmény", "Edzésstátusz", extra.training_status ? String(extra.training_status) : null);
   }
   if (s) {
-    add(out, "Alvás", "Alvásidő", formatDuration(s.duration_sec));
+    add(out, "Alvás", "Alvásidő", formatSleep(s.duration_sec));
     add(out, "Alvás", "Alvás-score", n(s.score), "/100");
-    add(out, "Alvás", "Mélyalvás", formatDuration(s.deep_sec));
-    add(out, "Alvás", "Könnyű alvás", formatDuration(s.light_sec));
-    add(out, "Alvás", "REM", formatDuration(s.rem_sec));
-    add(out, "Alvás", "Ébrenlét", formatDuration(s.awake_sec));
+    add(out, "Alvás", "Mélyalvás", formatSleep(s.deep_sec));
+    add(out, "Alvás", "Könnyű alvás", formatSleep(s.light_sec));
+    add(out, "Alvás", "REM", formatSleep(s.rem_sec));
+    add(out, "Alvás", "Ébrenlét", formatSleep(s.awake_sec));
     add(out, "Alvás", "Alvás közbeni SpO₂", s.avg_spo2 != null ? `${s.avg_spo2}` : null, "%");
     add(out, "Alvás", "Alvás közbeni légzés", s.avg_respiration != null ? huNumber(s.avg_respiration, 1) : null, "/ perc");
     add(out, "Alvás", "Alvás közbeni pulzus", n(s.avg_hr), "bpm");

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AreaChart, Gauge } from "@/components/charts";
 import { Banner, Card, Empty, Metric, MetricGrid, PageTitle, SourceTag } from "@/components/ui";
-import { formatDuration, formatKm, huDay, huNumber, huRelative, sportLabel } from "@/lib/format";
+import { formatDuration, formatKm, formatSleep, huDay, huNumber, huRelative, sportLabel } from "@/lib/format";
 import { loadDashboard } from "@/lib/load";
 import { catalogToday, groupMetrics } from "@/lib/metrics";
 import { readiness } from "@/lib/readiness";
@@ -85,7 +85,7 @@ export default async function Page() {
         <Metric label="Lépés ma" value={huNumber(last?.steps ?? 0)} hint={formatKm(last?.distance_m)} />
         <Metric
           label="Alvás"
-          value={formatDuration(lastSleep?.duration_sec)}
+          value={formatSleep(lastSleep?.duration_sec)}
           hint={lastSleep?.score ? `Score ${lastSleep.score}` : undefined}
           tone="sleep"
         />
