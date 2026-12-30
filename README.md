@@ -16,4 +16,4 @@ Az edzésterv és a betekintések a napló (terhelés, alvás, HRV) alapján, sz
 
 ## Oldalak
 
-Áttekintés, tevékenységek, edzésterhelés, pulzus/HRV, alvás, Body Battery, lépések, egészségi mutatók, testösszetétel, versenyek, AI edzésterv, betekintések, csatlakozás.
+Áttekintés, tevékenységek, edzésterhelés, pulzus/HRV, alvás, Body Battery, lépések, egészségi mutatók, AI edzésterv, betekintések, csatlakozás.

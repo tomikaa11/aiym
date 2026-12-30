@@ -244,33 +244,3 @@ export function InsightsButton() {
   );
 }
 
-export function RaceForm() {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  return (
-    <form
-      className="grid gap-3 sm:grid-cols-2"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.currentTarget);
-        setBusy(true);
-        try {
-          await post("/api/races", Object.fromEntries(fd.entries()));
-          (e.target as HTMLFormElement).reset();
-          router.refresh();
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      <input name="name" required placeholder="Verseny neve" className="rounded-lg border border-ink-600 bg-ink-900 px-3 py-2 text-sm" />
-      <input name="race_date" type="date" required className="rounded-lg border border-ink-600 bg-ink-900 px-3 py-2 text-sm" />
-      <input name="distance_km" type="number" step="0.1" placeholder="Táv (km)" className="rounded-lg border border-ink-600 bg-ink-900 px-3 py-2 text-sm" />
-      <input name="goal" placeholder="Célidő (pl. 1:40:00)" className="rounded-lg border border-ink-600 bg-ink-900 px-3 py-2 text-sm" />
-      <button disabled={busy} className="rounded-full bg-mist-100 px-4 py-2 text-sm font-semibold text-ink-800 sm:col-span-2">
-        Verseny mentése
-      </button>
-    </form>
-  );
-}
-
