@@ -3,6 +3,7 @@ import { sql } from "../db";
 import { claimPersonalKey, mayOperatePersonalGarmin, personalKeyHolder, type GarminViewer } from "./bind";
 import { garminPersonalKey } from "./config";
 import { obtainToken, pullPersonal } from "./personal";
+import { GARMIN_AUTO_SYNC_MS } from "./schedule";
 
 export async function syncOwner(owner: string, identity: GarminViewer, opts?: { days?: number }) {
   const days = opts?.days ?? 28;
@@ -47,4 +48,25 @@ export async function syncOwner(owner: string, identity: GarminViewer, opts?: { 
     await sql(`update garmin_accounts set last_error = $2 where owner = $1`, [owner, msg]);
     throw e;
   }
+}
+
+const SKIP_MS = Math.round(GARMIN_AUTO_SYNC_MS * 0.8);
+
+/** Sync the athlete who claimed the Personal API key, without using the caller as owner. */
+export async function syncBoundAthlete(opts?: { force?: boolean }) {
+  const holder = await personalKeyHolder();
+  if (!holder) {
+    throw new Error("Nincs Garmin-tulajdonos a háttérszinkronhoz.");
+  }
+  if (!opts?.force) {
+    const rows = await sql<{ last_sync_at: string | null }>(
+      `select last_sync_at from garmin_accounts where owner = $1`,
+      [holder],
+    );
+    const at = rows[0]?.last_sync_at ? new Date(rows[0].last_sync_at).getTime() : 0;
+    if (at && Date.now() - at < SKIP_MS) {
+      return { used: "personal" as const, skipped: true, last_sync_at: new Date(at).toISOString(), notes: [] as string[] };
+    }
+  }
+  return syncOwner(holder, { kind: "person", appVisibility: "private" });
 }

@@ -8,6 +8,7 @@ import {
   GARMIN_AUTO_SYNC_MS,
   autoSyncWaitMs,
   markAutoSyncAttempt,
+  syncHealth,
 } from "@/lib/garmin/schedule";
 
 export function SyncStatus({
@@ -80,16 +81,19 @@ export function SyncStatus({
   }, [canSync, lastSyncAt, router]);
 
   const error = localError || lastError;
-  const tone = busy ? "text-aqua-300" : error && !lastSyncAt ? "text-pulse" : "text-mist-500";
+  const health = canSync ? syncHealth(lastSyncAt, error) : null;
+  const tone = busy ? "text-aqua-300" : health ? "text-pulse" : "text-mist-500";
   const label = busy
     ? "Szinkronizálás…"
-    : error && !lastSyncAt
+    : health?.kind === "fail"
       ? "Szinkron hiba"
-      : lastSyncAt
-        ? `Utolsó szinkron: ${huRelative(lastSyncAt)}`
-        : canSync
-          ? "Még nem volt szinkron"
-          : "Helyi előnézet";
+      : health?.kind === "stall"
+        ? "Szinkron elakadt"
+        : lastSyncAt
+          ? `Utolsó szinkron: ${huRelative(lastSyncAt)}`
+          : canSync
+            ? "Még nem volt szinkron"
+            : "Helyi előnézet";
 
   return (
     <div className="max-w-[11.5rem] text-right sm:max-w-[20rem]">

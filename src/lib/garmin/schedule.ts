@@ -1,6 +1,40 @@
+import { huRelative } from "../format";
+
 export const GARMIN_AUTO_SYNC_MINUTES = 10;
 export const GARMIN_AUTO_SYNC_MS = GARMIN_AUTO_SYNC_MINUTES * 60 * 1000;
 export const GARMIN_AUTO_SYNC_HU = `${GARMIN_AUTO_SYNC_MINUTES} percenként`;
+export const GARMIN_STALL_MS = Math.round(GARMIN_AUTO_SYNC_MS * 2.5);
+
+export type SyncHealth =
+  | { kind: "fail"; title: string; body: string }
+  | { kind: "stall"; title: string; body: string }
+  | { kind: "warn"; title: string; body: string };
+
+export function syncHealth(
+  lastSyncAt: string | null,
+  lastError: string | null,
+  now = Date.now(),
+): SyncHealth | null {
+  const t = lastSyncAt ? new Date(lastSyncAt).getTime() : NaN;
+  const stale = !lastSyncAt || Number.isNaN(t) || now - t > GARMIN_STALL_MS;
+  if (stale && lastError) {
+    return { kind: "fail", title: "Garmin szinkron hiba", body: lastError };
+  }
+  if (stale) {
+    return {
+      kind: "stall",
+      title: "A Garmin szinkron elakadt",
+      body:
+        lastSyncAt && !Number.isNaN(t)
+          ? `Utolsó sikeres szinkron: ${huRelative(lastSyncAt)}. A várt 10 perces frissítés nem érkezett meg.`
+          : "Még nem volt sikeres Garmin szinkron.",
+    };
+  }
+  if (lastError) {
+    return { kind: "warn", title: "Garmin figyelmeztetés", body: lastError };
+  }
+  return null;
+}
 
 const ATTEMPT_KEY = "irondash-autosync-at";
 
