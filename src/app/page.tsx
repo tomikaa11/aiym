@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AreaChart, Gauge } from "@/components/charts";
-import { TodayWorkout } from "@/components/today-workout";
+import { MorningSummary } from "@/components/morning-summary";
 import { Banner, Card, Empty, Metric, MetricGrid, PageTitle, SourceTag } from "@/components/ui";
 import { formatDuration, formatKm, formatSleep, huDay, huNumber, huRelative, sportLabel } from "@/lib/format";
 import { loadDashboard } from "@/lib/load";
@@ -69,7 +69,12 @@ export default async function Page() {
       )}
 
       <div className="mb-6">
-        <TodayWorkout today={lived?.today ?? null} recovery={lived?.recovery ?? null} />
+        <MorningSummary
+          sleep={lastSleep ?? null}
+          hrv={lastHrv ?? null}
+          today={lived?.today ?? null}
+          recovery={lived?.recovery ?? null}
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
