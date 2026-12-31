@@ -8,7 +8,9 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-2xl border border-ink-600 bg-ink-800 p-5 shadow-sm ${className}`}>
+    <section
+      className={`rounded-2xl border border-ink-600/90 bg-ink-800 p-5 shadow-sm transition duration-300 ease-out hover:border-ink-600 hover:shadow-glow motion-safe:hover:-translate-y-0.5 ${className}`}
+    >
       {children}
     </section>
   );
@@ -94,7 +96,7 @@ export function Banner({
           ? "border-sleep/40"
           : "border-ink-600";
   return (
-    <div className={`rounded-xl border ${border} bg-ink-800 px-4 py-3 text-sm text-mist-300`}>
+    <div className={`rounded-xl border ${border} bg-ink-800 px-4 py-3 text-sm text-mist-300 transition duration-300`}>
       <div className="font-medium text-mist-100">{title}</div>
       <div className="mt-1">{children}</div>
     </div>
@@ -143,7 +145,7 @@ export function Empty({ href = "/csatlakozas" }: { href?: string }) {
       </p>
       <Link
         href={href}
-        className="mt-6 inline-flex rounded-full bg-mist-100 px-5 py-2 text-sm font-semibold text-ink-800"
+        className="mt-6 inline-flex rounded-full bg-mist-100 px-5 py-2 text-sm font-semibold text-ink-800 transition duration-200 ease-out hover:bg-aqua-400 hover:text-ink-900"
       >
         Garmin csatlakozás
       </Link>

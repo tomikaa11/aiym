@@ -1,3 +1,8 @@
+"use client";
+
+import { useId } from "react";
+import { useStrokeDraw } from "@/lib/motion";
+
 function dims(values: number[], w: number, h: number, pad = 8) {
   const min = Math.min(...values, 0);
   const max = Math.max(...values, 1);
@@ -23,6 +28,8 @@ export function AreaChart({
 }) {
   const w = 640;
   const h = height;
+  const gid = useId().replace(/:/g, "");
+  const lineRef = useStrokeDraw<SVGPathElement>(values.join(","));
   if (values.length === 0) {
     return <div className="text-sm text-mist-500">Nincs megjeleníthető adat.</div>;
   }
@@ -32,13 +39,13 @@ export function AreaChart({
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full" role="img">
       <defs>
-        <linearGradient id={`g-${color.replace("#", "")}`} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`g-${gid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity="0.35" />
           <stop offset="100%" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d={area} fill={`url(#g-${color.replace("#", "")})`} />
-      <path d={line} fill="none" stroke={color} strokeWidth="2.2" />
+      <path d={area} fill={`url(#g-${gid})`} className="chart-fill" />
+      <path ref={lineRef} d={line} fill="none" stroke={color} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
       {labels && labels.length > 1 && (
         <>
           <text x="8" y={h - 2} fill="#6b6b6b" fontSize="10">
@@ -82,6 +89,8 @@ export function BarChart({
             rx="2"
             fill={color}
             opacity={0.55 + (v / max) * 0.45}
+            className="chart-bar"
+            style={{ animationDelay: `${Math.min(i, 24) * 28}ms` }}
           />
         );
       })}
@@ -106,8 +115,32 @@ export function Gauge({
   return (
     <div className="flex items-center gap-4">
       <svg viewBox="0 0 140 140" className="h-28 w-28">
-        <circle cx="70" cy="70" r={r} fill="none" stroke="#ddd9d0" strokeWidth="12" strokeDasharray={`${c * 0.75} ${c}`} strokeDashoffset={c * 0.125} strokeLinecap="round" transform="rotate(135 70 70)" />
-        <circle cx="70" cy="70" r={r} fill="none" stroke={color} strokeWidth="12" strokeDasharray={`${dash} ${gap}`} strokeDashoffset={c * 0.125} strokeLinecap="round" transform="rotate(135 70 70)" />
+        <circle
+          cx="70"
+          cy="70"
+          r={r}
+          fill="none"
+          stroke="#ddd9d0"
+          strokeWidth="12"
+          strokeDasharray={`${c * 0.75} ${c}`}
+          strokeDashoffset={c * 0.125}
+          strokeLinecap="round"
+          transform="rotate(135 70 70)"
+        />
+        <circle
+          cx="70"
+          cy="70"
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth="12"
+          strokeDasharray={`${dash} ${gap}`}
+          strokeDashoffset={c * 0.125}
+          strokeLinecap="round"
+          transform="rotate(135 70 70)"
+          className="chart-gauge"
+          style={{ ["--gauge-dash" as string]: String(dash), ["--gauge-gap" as string]: String(gap) }}
+        />
         <text x="70" y="76" textAnchor="middle" fill="#171717" fontSize="28" fontFamily="var(--font-ibm)" fontWeight="600">
           {Math.round(v)}
         </text>
@@ -137,7 +170,17 @@ export function Hypnogram({
         const bw = (s.dur / total) * w;
         const y = order[s.stage] * 18 + 8;
         const el = (
-          <rect key={i} x={x} y={y} width={Math.max(bw, 1)} height="16" rx="3" fill={colors[s.stage]} />
+          <rect
+            key={i}
+            x={x}
+            y={y}
+            width={Math.max(bw, 1)}
+            height="16"
+            rx="3"
+            fill={colors[s.stage]}
+            className="chart-bar"
+            style={{ animationDelay: `${i * 40}ms` }}
+          />
         );
         x += bw;
         return el;
@@ -147,6 +190,7 @@ export function Hypnogram({
 }
 
 export function MiniMap({ points }: { points: { lat: number; lon: number }[] }) {
+  const lineRef = useStrokeDraw<SVGPathElement>(points.map((p) => `${p.lat},${p.lon}`).join("|"));
   if (points.length < 2) return <div className="text-sm text-mist-500">Nincs GPS nyomvonal.</div>;
   const lats = points.map((p) => p.lat);
   const lons = points.map((p) => p.lon);
@@ -161,7 +205,7 @@ export function MiniMap({ points }: { points: { lat: number; lon: number }[] }) 
   const d = points.map((p, i) => `${i ? "L" : "M"}${sx(p.lon).toFixed(1)},${sy(p.lat).toFixed(1)}`).join(" ");
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full rounded-xl bg-ink-900">
-      <path d={d} fill="none" stroke="#2c4a44" strokeWidth="2.4" strokeLinejoin="round" />
+      <path ref={lineRef} d={d} fill="none" stroke="#2c4a44" strokeWidth="2.4" strokeLinejoin="round" />
     </svg>
   );
 }

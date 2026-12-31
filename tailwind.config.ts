@@ -34,6 +34,9 @@ const config: Config = {
       boxShadow: {
         glow: "0 10px 30px -18px rgba(23, 23, 23, 0.18)",
       },
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
     },
   },
   plugins: [],

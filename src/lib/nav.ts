@@ -11,3 +11,8 @@ export const NAV = [
   { href: "/betekintesek", label: "Betekintések", short: "AI" },
   { href: "/csatlakozas", label: "Garmin csatlakozás", short: "Garmin" },
 ];
+
+export function navActive(path: string, href: string) {
+  if (href === "/") return path === "/";
+  return path === href || path.startsWith(`${href}/`);
+}
