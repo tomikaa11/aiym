@@ -1,6 +1,7 @@
 import { DemoButton, ImportForm, SyncButton } from "@/components/actions";
 import { Banner, Card, PageTitle } from "@/components/ui";
 import { huRelative } from "@/lib/format";
+import { GARMIN_AUTO_SYNC_HU } from "@/lib/garmin/schedule";
 import { loadCore } from "@/lib/load";
 
 const ENDPOINTS = [
@@ -27,7 +28,7 @@ export default async function Page() {
       {live ? (
         <Banner tone="live" title="Personal API kulcs be van kötve">
           A Garmin Personal API kulcs az App Secrets-ből jön. Utolsó sikeres szinkron:{" "}
-          {last ? huRelative(last) : "még nem volt"}.
+          {last ? huRelative(last) : "még nem volt"}. Automatikus frissítés {GARMIN_AUTO_SYNC_HU}.
           {core.account?.last_error ? ` ${core.account.last_error}` : ""}
         </Banner>
       ) : (
@@ -60,7 +61,8 @@ export default async function Page() {
           <h2 className="mb-2 font-medium">Szinkron a Garmin Connecttel</h2>
           <p className="mb-4 text-sm text-mist-400">
             A Personal API 24 órás tokent ad a kulcsból, majd lekéri a wellness- és edzésadatokat (lépés, alvás,
-            HRV, Body Battery, tevékenységek, testsúly).
+            HRV, Body Battery, tevékenységek, testsúly). Automatikus szinkron {GARMIN_AUTO_SYNC_HU}; a gombbal
+            bármikor indíthatsz kézi frissítést.
           </p>
           <SyncButton />
         </Card>

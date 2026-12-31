@@ -3,6 +3,7 @@ import { AreaChart, Gauge } from "@/components/charts";
 import { MorningSummary } from "@/components/morning-summary";
 import { Banner, Card, Empty, Metric, MetricGrid, PageTitle, SourceTag } from "@/components/ui";
 import { formatDuration, formatKm, formatSleep, huDay, huNumber, huRelative, sportLabel } from "@/lib/format";
+import { GARMIN_AUTO_SYNC_HU } from "@/lib/garmin/schedule";
 import { loadDashboard } from "@/lib/load";
 import { catalogToday, groupMetrics } from "@/lib/metrics";
 import { livePlan } from "@/lib/plan-progress";
@@ -63,6 +64,7 @@ export default async function Page() {
         <div className="mb-6">
           <Banner tone={account?.last_error && !account?.last_sync_at ? "warn" : "live"} title="Garmin kapcsolat">
             Utolsó sikeres szinkron: {account?.last_sync_at ? huRelative(account.last_sync_at) : "még nem volt"}.
+            Automatikus frissítés {GARMIN_AUTO_SYNC_HU}.
             {account?.last_error ? ` Figyelem: ${account.last_error}` : " Az adat a Personal API-ból jön."}
           </Banner>
         </div>
