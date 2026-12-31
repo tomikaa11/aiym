@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sportLabel, todayISO } from "@/lib/format";
 import type { LivedDay } from "@/lib/plan-progress";
+import { SyncButton } from "./actions";
 import { Card } from "./ui";
 
 const HEAD = ["H", "K", "Sze", "Cs", "P", "Szo", "V"];
@@ -33,6 +34,7 @@ export function PlanCalendar({ weeks }: { weeks: Week[] }) {
   const [load, setLoad] = useState<(typeof LOADS)[number]>("könnyű");
 
   const week = weeks[weekIdx] || weeks[0];
+  const missed = (week?.days || []).filter((d) => d.missed);
   const targets = useMemo(() => {
     if (!picked) return [];
     const start = todayISO();
@@ -85,20 +87,47 @@ export function PlanCalendar({ weeks }: { weeks: Week[] }) {
             {week?.week}. hét — {week?.focus}
           </p>
         </div>
-        <div className="flex flex-wrap gap-1">
-          {weeks.map((w, i) => (
-            <button
-              key={w.week}
-              type="button"
-              onClick={() => setWeekIdx(i)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium ${
-                i === weekIdx ? "bg-ink-950 text-mist-100" : "text-mist-500 hover:bg-ink-700"
-              }`}
-            >
-              {w.week}. hét
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <SyncButton compact />
+          <div className="flex flex-wrap gap-1">
+            {weeks.map((w, i) => (
+              <button
+                key={w.week}
+                type="button"
+                onClick={() => setWeekIdx(i)}
+                className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                  i === weekIdx ? "bg-ink-950 text-mist-100" : "text-mist-500 hover:bg-ink-700"
+                }`}
+              >
+                {w.week}. hét
+              </button>
+            ))}
+          </div>
         </div>
+      </div>
+      <div className="mb-3 rounded-xl border border-ink-600 bg-ink-900 px-3 py-2.5 text-sm">
+        {missed.length === 0 ? (
+          <p className="text-mist-400">Ezen a héten nincs elmaradt edzés.</p>
+        ) : (
+          <div>
+            <p className="font-medium text-mist-100">
+              Ezen a héten {missed.length} elmaradt edzés
+            </p>
+            <ul className="mt-2 space-y-1">
+              {missed.map((d) => (
+                <li key={d.date}>
+                  <button
+                    type="button"
+                    onClick={() => openMissed(d)}
+                    className="text-left text-pulse hover:underline"
+                  >
+                    {d.day} · {d.plannedTitle}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-7 gap-1 sm:gap-2">

@@ -51,14 +51,15 @@ function Btn({
   );
 }
 
-export function SyncButton() {
+export function SyncButton({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   return (
-    <div>
+    <div className={compact ? "flex flex-col items-end gap-1" : ""}>
       <Btn
         busy={busy}
+        tone={compact ? "ghost" : "primary"}
         onClick={async () => {
           setBusy(true);
           setMsg("");
@@ -73,9 +74,9 @@ export function SyncButton() {
           }
         }}
       >
-        Adatok szinkronizálása
+        {compact ? "Garmin szinkron" : "Adatok szinkronizálása"}
       </Btn>
-      {msg && <p className="mt-2 text-sm text-mist-500">{msg}</p>}
+      {msg && <p className={`text-sm ${compact ? "max-w-[14rem] text-right text-xs" : "mt-2"} text-mist-500`}>{msg}</p>}
     </div>
   );
 }
