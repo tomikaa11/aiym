@@ -134,13 +134,7 @@ export async function listRaces(owner: string): Promise<Race[]> {
   return rows.map((r) => ({ ...r, race_date: dayStr(r.race_date) }));
 }
 
-export async function latestPlan(owner: string): Promise<Plan | null> {
-  const rows = await sql<Plan>(
-    `select * from training_plans where owner = $1 order by created_at desc limit 1`,
-    [owner],
-  );
-  const p = rows[0];
-  if (!p) return null;
+function parsePlanRow(p: Plan): Plan {
   if (typeof p.weeks === "string") {
     try {
       p.weeks = JSON.parse(p.weeks) as Plan["weeks"];
@@ -158,30 +152,80 @@ export async function latestPlan(owner: string): Promise<Plan | null> {
   return p;
 }
 
+export function isManualPlan(plan: Plan | null | undefined) {
+  if (!plan?.based_on || typeof plan.based_on !== "object") return false;
+  return (plan.based_on as { manual?: boolean }).manual === true;
+}
+
+export async function latestPlan(owner: string): Promise<Plan | null> {
+  const rows = await sql<Plan>(
+    `select * from training_plans where owner = $1 order by created_at desc limit 1`,
+    [owner],
+  );
+  return rows[0] ? parsePlanRow(rows[0]) : null;
+}
+
+export async function getPlan(owner: string, id: string): Promise<Plan | null> {
+  const rows = await sql<Plan>("select * from training_plans where id = $1 and owner = $2", [id, owner]);
+  return rows[0] ? parsePlanRow(rows[0]) : null;
+}
+
+export async function listPlanPair(owner: string): Promise<{ generated: Plan | null; manual: Plan | null }> {
+  const rows = await sql<Plan>(
+    `select * from training_plans where owner = $1 order by created_at desc limit 40`,
+    [owner],
+  );
+  let generated: Plan | null = null;
+  let manual: Plan | null = null;
+  for (const raw of rows) {
+    const p = parsePlanRow(raw);
+    if (isManualPlan(p)) {
+      if (!manual) manual = p;
+    } else if (!generated) {
+      generated = p;
+    }
+    if (generated && manual) break;
+  }
+  return { generated, manual };
+}
+
 export async function savePlanWeeks(owner: string, id: string, weeks: Plan["weeks"]): Promise<Plan | null> {
   await sql("update training_plans set weeks = $3 where id = $1 and owner = $2", [
     id,
     owner,
     JSON.stringify(weeks),
   ]);
-  const rows = await sql<Plan>("select * from training_plans where id = $1 and owner = $2", [id, owner]);
-  const p = rows[0];
-  if (!p) return null;
-  if (typeof p.weeks === "string") {
-    try {
-      p.weeks = JSON.parse(p.weeks) as Plan["weeks"];
-    } catch {
-      p.weeks = [];
-    }
+  return getPlan(owner, id);
+}
+
+export async function writeManualPlan(
+  owner: string,
+  input: { title: string; summary: string; weeks: Plan["weeks"] },
+): Promise<Plan> {
+  const { manual } = await listPlanPair(owner);
+  const title = input.title.trim() || "Saját edzésterv";
+  const summary = input.summary.trim() || "Kézzel megadott 4 hetes terv.";
+  const based = JSON.stringify({ manual: true });
+  const weeks = JSON.stringify(input.weeks);
+  if (manual) {
+    await sql(
+      `update training_plans set title = $3, summary = $4, weeks = $5, based_on = $6, model = 'manual'
+       where id = $1 and owner = $2`,
+      [manual.id, owner, title, summary, weeks, based],
+    );
+    const saved = await getPlan(owner, manual.id);
+    if (!saved) throw new Error("A saját terv mentése nem sikerült.");
+    return saved;
   }
-  if (typeof p.based_on === "string") {
-    try {
-      p.based_on = JSON.parse(p.based_on) as Plan["based_on"];
-    } catch {
-      p.based_on = null;
-    }
-  }
-  return p;
+  const id = `plan-manual-${owner}-${Date.now()}`;
+  await sql(
+    `insert into training_plans (id, owner, title, summary, weeks, based_on, model)
+     values ($1,$2,$3,$4,$5,$6,$7)`,
+    [id, owner, title, summary, weeks, based, "manual"],
+  );
+  const saved = await getPlan(owner, id);
+  if (!saved) throw new Error("A saját terv mentése nem sikerült.");
+  return saved;
 }
 
 export async function listInsights(owner: string): Promise<Insight[]> {

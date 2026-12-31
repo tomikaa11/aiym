@@ -224,24 +224,4 @@ export function PlanForm() {
   );
 }
 
-export function InsightsButton() {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  return (
-    <Btn
-      busy={busy}
-      onClick={async () => {
-        setBusy(true);
-        try {
-          await post("/api/insights");
-          router.refresh();
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      Megfigyelések frissítése
-    </Btn>
-  );
-}
 

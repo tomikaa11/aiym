@@ -176,17 +176,9 @@ export default async function Page() {
             <div>
               <div className="text-aqua-300">{insights[0].title}</div>
               <p className="mt-2 text-sm leading-relaxed text-mist-300">{insights[0].body}</p>
-              <Link href="/betekintesek" className="mt-3 inline-block text-sm text-aqua-300">
-                Összes betekintés
-              </Link>
             </div>
           ) : (
-            <p className="text-sm text-mist-500">
-              Még nincs AI megfigyelés.{" "}
-              <Link href="/betekintesek" className="text-aqua-300">
-                Készíts egyet
-              </Link>
-            </p>
+            <p className="text-sm text-mist-500">Még nincs megfigyelés a napló alapján.</p>
           )}
           {nextRace && (
             <div className="mt-6 border-t border-ink-600 pt-4 text-sm">
