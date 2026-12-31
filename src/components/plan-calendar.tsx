@@ -20,7 +20,17 @@ const loadTone: Record<string, string> = {
 
 type Week = { week: number; focus: string; days: LivedDay[] };
 
-export function PlanCalendar({ weeks }: { weeks: Week[] }) {
+export function PlanCalendar({
+  weeks,
+  planId,
+  heading = "Heti naptár",
+  showSync = true,
+}: {
+  weeks: Week[];
+  planId: string;
+  heading?: string;
+  showSync?: boolean;
+}) {
   const router = useRouter();
   const todayIdx = weeks.findIndex((w) => w.days.some((d) => d.isToday));
   const [weekIdx, setWeekIdx] = useState(todayIdx >= 0 ? todayIdx : 0);
@@ -64,7 +74,7 @@ export function PlanCalendar({ weeks }: { weeks: Week[] }) {
       const res = await fetch("/api/plan", {
         method: "PATCH",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, planId }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(json.error || `Hiba (${res.status})`);
@@ -82,13 +92,13 @@ export function PlanCalendar({ weeks }: { weeks: Week[] }) {
     <Card>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="font-medium">Heti naptár</h3>
+          <h3 className="font-medium">{heading}</h3>
           <p className="mt-0.5 text-sm text-mist-400">
             {week?.week}. hét — {week?.focus}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <SyncButton compact />
+          {showSync ? <SyncButton compact /> : null}
           <div className="flex flex-wrap gap-1">
             {weeks.map((w, i) => (
               <button

@@ -8,7 +8,6 @@ export const NAV = [
   { href: "/lepesek", label: "Lépések", short: "Lépés" },
   { href: "/egeszseg", label: "Egészségi mutatók", short: "Egészség" },
   { href: "/edzesterv", label: "Edzésterv", short: "Terv" },
-  { href: "/betekintesek", label: "Betekintések", short: "AI" },
   { href: "/csatlakozas", label: "Garmin csatlakozás", short: "Garmin" },
 ];
 

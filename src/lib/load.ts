@@ -3,7 +3,7 @@ import { garminStatus } from "./garmin/bind";
 import {
   counts,
   getAccount,
-  latestPlan,
+  listPlanPair,
   listActivities,
   listBody,
   listDailies,
@@ -43,7 +43,7 @@ export async function loadDashboard() {
   const core = await loadCore();
   if (!core.session.signedIn) return { ...core, ready: false as const };
   const owner = core.session.owner;
-  const [dailies, sleeps, hrv, activities, load, insights, races, plan, body] = await Promise.all([
+  const [dailies, sleeps, hrv, activities, load, insights, races, plans, body] = await Promise.all([
     listDailies(owner, 42),
     listSleeps(owner, 21),
     listHrv(owner, 21),
@@ -51,8 +51,9 @@ export async function loadDashboard() {
     trainingLoadSeries(owner, 42),
     listInsights(owner),
     listRaces(owner),
-    latestPlan(owner),
+    listPlanPair(owner),
     listBody(owner),
   ]);
+  const plan = plans.generated ?? plans.manual;
   return { ...core, ready: true as const, dailies, sleeps, hrv, activities, load, insights, races, plan, body };
 }

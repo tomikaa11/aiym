@@ -1,7 +1,9 @@
 import { snapshotFrom, writePlan } from "@/lib/ai";
 import { fail, json, withUser } from "@/lib/http";
 import { assertMissed, moveSession, rewriteSession } from "@/lib/plan-edit";
+import { manualPlanHasSessions, normalizeManualWeeks } from "@/lib/plan-manual";
 import {
+  getPlan,
   latestPlan,
   listActivities,
   listDailies,
@@ -9,6 +11,7 @@ import {
   listSleeps,
   savePlanWeeks,
   trainingLoadSeries,
+  writeManualPlan,
 } from "@/lib/queries";
 import type { PlanWeek } from "@/lib/types";
 
@@ -17,7 +20,27 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const ctx = await withUser(request);
   if (ctx.error) return ctx.error;
-  const body = (await request.json().catch(() => ({}))) as { goal?: unknown };
+  const body = (await request.json().catch(() => ({}))) as {
+    goal?: unknown;
+    manual?: unknown;
+    title?: unknown;
+    summary?: unknown;
+    weeks?: unknown;
+  };
+  if (body.manual === true) {
+    try {
+      const weeks = normalizeManualWeeks(body.weeks);
+      if (!manualPlanHasSessions(weeks)) {
+        return fail("Írj be legalább egy edzést a saját tervbe.");
+      }
+      const title = typeof body.title === "string" ? body.title : "Saját edzésterv";
+      const summary = typeof body.summary === "string" ? body.summary : "";
+      const plan = await writeManualPlan(ctx.owner, { title, summary, weeks });
+      return json({ id: plan.id, title: plan.title, manual: true });
+    } catch (e) {
+      return fail(e instanceof Error ? e.message : "A saját terv mentése nem sikerült.");
+    }
+  }
   const goal = typeof body.goal === "string" ? body.goal.trim() : "";
   if (goal.length < 2) {
     return fail("Írd be a célt — például triathlon, labdarúgás vagy futás.");
@@ -47,13 +70,15 @@ export async function PATCH(request: Request) {
     detail?: unknown;
     sport?: unknown;
     load?: unknown;
+    planId?: unknown;
   };
   const action = body.action === "move" || body.action === "rewrite" ? body.action : "";
   const fromDate = typeof body.fromDate === "string" ? body.fromDate : "";
   if (!action || !/^\d{4}-\d{2}-\d{2}$/.test(fromDate)) {
     return fail("Hiányzó tétel.");
   }
-  const plan = await latestPlan(ctx.owner);
+  const planId = typeof body.planId === "string" ? body.planId : "";
+  const plan = planId ? await getPlan(ctx.owner, planId) : await latestPlan(ctx.owner);
   if (!plan) return fail("Nincs terv.");
   const [activities, sleeps, hrv] = await Promise.all([
     listActivities(ctx.owner, 80),
