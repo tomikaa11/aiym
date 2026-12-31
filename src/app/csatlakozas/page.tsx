@@ -61,8 +61,9 @@ export default async function Page() {
           <h2 className="mb-2 font-medium">Szinkron a Garmin Connecttel</h2>
           <p className="mb-4 text-sm text-mist-400">
             A Personal API 24 órás tokent ad a kulcsból, majd lekéri a wellness- és edzésadatokat (lépés, alvás,
-            HRV, Body Battery, tevékenységek, testsúly). Automatikus szinkron {GARMIN_AUTO_SYNC_HU}; a gombbal
-            bármikor indíthatsz kézi frissítést.
+            HRV, Body Battery, tevékenységek, testsúly). Automatikus szinkron {GARMIN_AUTO_SYNC_HU} nyitott
+            appban, és háttérben is, ha a hoszt futtatja. A gombbal bármikor indíthatsz kézi frissítést. Ha a
+            szinkron hibázik vagy elakad, a fejléc alatt figyelmeztetés jelenik meg.
           </p>
           <SyncButton />
         </Card>

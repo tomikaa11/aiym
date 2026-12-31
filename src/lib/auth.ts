@@ -10,7 +10,12 @@ export type Viewer = {
   appVisibility?: string;
   stage?: string;
   simulated?: boolean;
+  ownerUserId?: number;
 };
+
+export async function optionalViewer(request: Request) {
+  return getIdentity(request);
+}
 
 export async function currentViewer() {
   return getIdentity(await headers());

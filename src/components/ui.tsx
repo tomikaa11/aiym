@@ -83,7 +83,7 @@ export function Banner({
   title,
   children,
 }: {
-  tone: "demo" | "live" | "warn" | "info";
+  tone: "demo" | "live" | "warn" | "info" | "fail";
   title: string;
   children: React.ReactNode;
 }) {
@@ -92,9 +92,11 @@ export function Banner({
       ? "border-aqua-500/40"
       : tone === "warn"
         ? "border-load/40"
-        : tone === "demo"
-          ? "border-sleep/40"
-          : "border-ink-600";
+        : tone === "fail"
+          ? "border-pulse/50"
+          : tone === "demo"
+            ? "border-sleep/40"
+            : "border-ink-600";
   return (
     <div className={`rounded-xl border ${border} bg-ink-800 px-4 py-3 text-sm text-mist-300 transition duration-300`}>
       <div className="font-medium text-mist-100">{title}</div>

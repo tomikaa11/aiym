@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { AreaChart, Gauge } from "@/components/charts";
 import { MorningSummary } from "@/components/morning-summary";
+import { WeeklyReadinessCard } from "@/components/weekly-readiness";
 import { Banner, Card, Empty, Metric, MetricGrid, PageTitle, SourceTag } from "@/components/ui";
 import { formatDuration, formatKm, formatSleep, huDay, huNumber, huRelative, sportLabel } from "@/lib/format";
-import { GARMIN_AUTO_SYNC_HU } from "@/lib/garmin/schedule";
+import { GARMIN_AUTO_SYNC_HU, syncHealth } from "@/lib/garmin/schedule";
 import { loadDashboard } from "@/lib/load";
 import { catalogToday, groupMetrics } from "@/lib/metrics";
 import { livePlan } from "@/lib/plan-progress";
-import { readiness } from "@/lib/readiness";
+import { readiness, weeklyReadiness } from "@/lib/readiness";
 
 export default async function Page() {
   const data = await loadDashboard();
@@ -34,6 +35,8 @@ export default async function Page() {
   const lastHrv = hrv.at(-1);
   const lastBody = body[0];
   const ready = readiness(sleeps, hrv, dailies);
+  const weekReady = weeklyReadiness(sleeps, hrv, load);
+  const garminIssue = live ? syncHealth(account?.last_sync_at ?? null, account?.last_error ?? null) : null;
   const source = last?.source || activities[0]?.source || "demo";
   const nextRace = races.filter((r) => r.status === "planned").at(-1);
   const metricGroups = groupMetrics(catalogToday({ daily: last, sleep: lastSleep, hrv: lastHrv, body: lastBody }));
@@ -60,12 +63,12 @@ export default async function Page() {
           </Banner>
         </div>
       )}
-      {live && (
+      {live && !garminIssue && (
         <div className="mb-6">
-          <Banner tone={account?.last_error && !account?.last_sync_at ? "warn" : "live"} title="Garmin kapcsolat">
+          <Banner tone="live" title="Garmin kapcsolat">
             Utolsó sikeres szinkron: {account?.last_sync_at ? huRelative(account.last_sync_at) : "még nem volt"}.
-            Automatikus frissítés {GARMIN_AUTO_SYNC_HU}.
-            {account?.last_error ? ` Figyelem: ${account.last_error}` : " Az adat a Personal API-ból jön."}
+            Automatikus frissítés {GARMIN_AUTO_SYNC_HU}, háttérben is, ha a hoszt engedi. Az adat a Personal API-ból
+            jön.
           </Banner>
         </div>
       )}
@@ -79,22 +82,23 @@ export default async function Page() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card className="shadow-glow">
           <Gauge value={ready} label="Készültség" color={ready >= 70 ? "#3d5c48" : ready >= 50 ? "#8a6a24" : "#9b3a32"} />
         </Card>
-        <Card>
-          <div className="text-xs text-mist-500">Edzésterhelés (42 nap)</div>
-          <div className="mt-3">
-            <AreaChart values={load.map((p) => p.ctl)} color="#3ee0c4" labels={[load[0]?.day, load.at(-1)?.day]} />
-          </div>
-          <div className="mt-3 flex gap-4 font-mono text-xs text-mist-500">
-            <span>CTL {huNumber(load.at(-1)?.ctl ?? 0, 0)}</span>
-            <span>ATL {huNumber(load.at(-1)?.atl ?? 0, 0)}</span>
-            <span>TSB {huNumber(load.at(-1)?.tsb ?? 0, 1)}</span>
-          </div>
-        </Card>
+        <WeeklyReadinessCard week={weekReady} />
       </div>
+      <Card className="mt-4">
+        <div className="text-xs text-mist-500">Edzésterhelés (42 nap)</div>
+        <div className="mt-3">
+          <AreaChart values={load.map((p) => p.ctl)} color="#3ee0c4" labels={[load[0]?.day, load.at(-1)?.day]} />
+        </div>
+        <div className="mt-3 flex gap-4 font-mono text-xs text-mist-500">
+          <span>CTL {huNumber(load.at(-1)?.ctl ?? 0, 0)}</span>
+          <span>ATL {huNumber(load.at(-1)?.atl ?? 0, 0)}</span>
+          <span>TSB {huNumber(load.at(-1)?.tsb ?? 0, 1)}</span>
+        </div>
+      </Card>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Metric label="Lépés ma" value={huNumber(last?.steps ?? 0)} hint={formatKm(last?.distance_m)} />

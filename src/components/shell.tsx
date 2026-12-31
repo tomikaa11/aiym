@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV, navActive } from "@/lib/nav";
+import { SyncNotice } from "./sync-notice";
 import { SyncStatus } from "./sync-status";
 import { Pill } from "./ui";
 
@@ -64,6 +65,7 @@ export function Shell({
             </ul>
           </div>
         </nav>
+        <SyncNotice lastSyncAt={lastSyncAt} lastError={lastError} canSync={canSync} />
       </header>
 
       <div className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:pt-8">
