@@ -1,7 +1,8 @@
 import { PlanForm } from "@/components/actions";
+import { PlanCalendar } from "@/components/plan-calendar";
 import { Banner, Card, PageTitle } from "@/components/ui";
 import { DISCLAIMER } from "@/lib/ai";
-import { huNumber, sportLabel } from "@/lib/format";
+import { huNumber } from "@/lib/format";
 import { loadSession } from "@/lib/load";
 import { livePlan } from "@/lib/plan-progress";
 import { latestPlan, listActivities, listHrv, listSleeps } from "@/lib/queries";
@@ -14,13 +15,6 @@ function planMeta(based: unknown): { goal: PlanGoal | null; snap: Snapshot | nul
   const snap = rec.snapshot && typeof rec.snapshot.ctl === "number" ? rec.snapshot : null;
   return { goal, snap };
 }
-
-const loadTone: Record<string, string> = {
-  pihenő: "border-mist-500 text-mist-500",
-  könnyű: "border-ready/50 text-ready",
-  közepes: "border-load/50 text-load",
-  nehéz: "border-pulse/50 text-pulse",
-};
 
 export default async function Page() {
   const session = await loadSession();
@@ -38,8 +32,9 @@ export default async function Page() {
     <>
       <PageTitle kicker="AI edző" title="Edzésterv" />
       <Banner tone="info" title="Nem orvosi tanács">
-        {DISCLAIMER} Írd be a sportot vagy célt szabadon. A heti terv a Garmin tevékenységekhez igazodik: a meglevő
-        edzések pipálva vannak, gyenge alvás vagy HRV esetén a következő napok könnyebbek.
+        {DISCLAIMER} Írd be a sportot vagy célt szabadon. A hét naptárában a mai nap ki van emelve. A Garmin
+        tevékenységek pipálva vannak; elmaradt tételre koppintva áthelyezheted vagy átírhatod. Gyenge alvás vagy HRV
+        esetén a következő napok könnyebbek.
       </Banner>
       <Card className="mt-4">
         <PlanForm />
@@ -92,54 +87,7 @@ export default async function Page() {
             ) : null}
             <p className="mt-3 text-xs text-mist-500">Napló-alapú edzőmotor (nem orvosi modell)</p>
           </Card>
-          {lived.weeks.map((w) => (
-            <Card key={w.week}>
-              <h3 className="font-medium">
-                {w.week}. hét — {w.focus}
-              </h3>
-              <ul className="mt-3 divide-y divide-ink-600">
-                {w.days.map((d) => (
-                  <li key={`${w.week}-${d.date}`} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-mist-500">
-                          {d.day} · {d.date}
-                        </span>
-                        <span className="rounded-full border border-ink-600 px-2 py-0.5 text-[10px] uppercase tracking-wider text-mist-400">
-                          {sportLabel[d.sport] || d.sport}
-                        </span>
-                        {d.isToday ? (
-                          <span className="rounded-full border border-aqua-500/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-aqua-400">
-                            Ma
-                          </span>
-                        ) : null}
-                        {d.done ? (
-                          <span className="rounded-full border border-ready/50 px-2 py-0.5 text-[10px] uppercase tracking-wider text-ready">
-                            Megvan
-                          </span>
-                        ) : null}
-                        {d.eased ? (
-                          <span className="rounded-full border border-load/50 px-2 py-0.5 text-[10px] uppercase tracking-wider text-load">
-                            Könnyített
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className={`mt-1 font-medium ${d.done ? "text-mist-400 line-through" : ""}`}>{d.title}</div>
-                      <p className="text-mist-400">{d.detail}</p>
-                      {d.match ? (
-                        <p className="mt-1 text-xs text-ready">Garmin: {d.match.title}</p>
-                      ) : null}
-                    </div>
-                    <span
-                      className={`h-fit rounded-full border px-2 py-0.5 text-xs uppercase tracking-wider ${loadTone[d.load] || "border-ink-600 text-mist-500"}`}
-                    >
-                      {d.load}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          ))}
+          <PlanCalendar weeks={lived.weeks} />
         </div>
       )}
     </>
