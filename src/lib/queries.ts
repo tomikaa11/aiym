@@ -158,6 +158,32 @@ export async function latestPlan(owner: string): Promise<Plan | null> {
   return p;
 }
 
+export async function savePlanWeeks(owner: string, id: string, weeks: Plan["weeks"]): Promise<Plan | null> {
+  await sql("update training_plans set weeks = $3 where id = $1 and owner = $2", [
+    id,
+    owner,
+    JSON.stringify(weeks),
+  ]);
+  const rows = await sql<Plan>("select * from training_plans where id = $1 and owner = $2", [id, owner]);
+  const p = rows[0];
+  if (!p) return null;
+  if (typeof p.weeks === "string") {
+    try {
+      p.weeks = JSON.parse(p.weeks) as Plan["weeks"];
+    } catch {
+      p.weeks = [];
+    }
+  }
+  if (typeof p.based_on === "string") {
+    try {
+      p.based_on = JSON.parse(p.based_on) as Plan["based_on"];
+    } catch {
+      p.based_on = null;
+    }
+  }
+  return p;
+}
+
 export async function listInsights(owner: string): Promise<Insight[]> {
   return sql<Insight>(
     `select * from insights where owner = $1 order by created_at desc limit 20`,

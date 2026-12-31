@@ -31,12 +31,15 @@ export type LivedDay = {
   load: Load;
   plannedLoad: Load;
   plannedTitle: string;
+  plannedDetail: string;
+  plannedSport: string;
   done: boolean;
   match: MatchedActivity | null;
   eased: boolean;
   easeWhy: string | null;
   isToday: boolean;
   upcoming: boolean;
+  missed: boolean;
 };
 
 export type LivedPlan = {
@@ -184,6 +187,8 @@ export function livePlan(plan: Plan, activities: Activity[], sleeps: Sleep[], hr
         load,
         plannedLoad: d.load,
         plannedTitle: d.title,
+        plannedDetail: d.detail,
+        plannedSport: d.sport,
         done,
         match: hit
           ? { id: hit.id, title: hit.title, sport: hit.sport, duration_sec: hit.duration_sec }
@@ -192,6 +197,7 @@ export function livePlan(plan: Plan, activities: Activity[], sleeps: Sleep[], hr
         easeWhy: eased ? recovery.why : null,
         isToday: date === today,
         upcoming,
+        missed: !done && date < today && d.load !== "pihenő",
       };
     });
     return { week: w.week, focus: w.focus, days };
